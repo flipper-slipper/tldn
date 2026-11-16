@@ -8,11 +8,15 @@
 // name (DNS rebinding), are refused.
 import { spawn } from 'node:child_process';
 import { randomBytes, randomUUID } from 'node:crypto';
+import * as fs from 'node:fs';
+import * as path from 'node:path';
+import { fileURLToPath } from 'node:url';
 import * as http from 'node:http';
-import { getViews, readCode } from './service';
+import { getViews, readCode, clearMapInsights } from './service';
 
 const TOOLS: Record<string, (root: string, a: any) => unknown> = {
   get_views: (root) => getViews(root),
+  clear_map_insights: (root) => clearMapInsights(root),
   read_code: (root, a) => readCode(root, String(a.file ?? ''), a.symbol ? String(a.symbol) : undefined),
 };
 
@@ -70,8 +74,26 @@ export async function openInBrowser(root: string, html: () => string, launch = t
   return link;
 }
 
-const CHAT_PROMPT = `You are the chat inside the VibeBlocks map: an interactive C4 diagram of this project, open in the user's browser. Messages often start with what the user selected on the map. Keep answers short and plain, for someone who may not be a programmer, and name the files you mean.
+const CHAT_PROMPT = `You are the chat inside the VibeBlocks map: an interactive C4 diagram of this project, open in the user's browser. Messages often start with what the user selected on the map. Keep answers short and plain, for someone who may not be a programmer, and name the files you mean. Make the diagram part of your explanations: use map-aware links in the form [[node:EXACT-ID|short label]] or [[edge:EXACT-ID|short label]]. First get real IDs from get_model/get_views, never guess IDs.
+Whenever your answer contains concrete repository improvement suggestions, architecture risks, or a multi-component walkthrough, call set_map_insights with 1-6 code-grounded actionable callouts on relevant existing nodes or edges BEFORE finishing your answer. The user does not need to request a separate review or click a button. Each callout creates a numbered clickable pin in this browser map; tell the user the pins are linked. If there is no meaningful diagram-grounded suggestion or explanation, leave existing annotations alone. Do not manufacture suggestions merely to fill the map. If a tool is unavailable, say annotations could not be saved rather than claiming you added them.
+
 You can change the project. For a new feature or a change to the structure (new parts, new connections), first call the VibeBlocks propose_change tool and stop: the user approves, modifies or rejects it on the map, and that comes back to you as a message. Once approved, implement it, then call apply_proposal. Small fixes inside one part you can just make. After any code change, keep the map current with update_model if the structure changed. You cannot ask the user for permission here: if a command is refused, say what you wanted to run so they can run it.`;
+
+/** The browser's independent Claude process must load this same local plugin, even when
+ * the outer Claude CLI was started with --plugin-dir rather than an installed marketplace plugin.
+ * Otherwise its chat cannot call set_map_insights and the UI would stay unchanged. */
+function localPluginDir(): string | null {
+  const candidates = [
+    process.env.CLAUDE_PLUGIN_ROOT,
+    process.env.VIBEBLOCKS_PLUGIN_DIR,
+    path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..'), // plugin/server/mcp.mjs
+  ];
+  for (const candidate of candidates) {
+    if (candidate && fs.existsSync(path.join(candidate, '.claude-plugin', 'plugin.json')) && fs.existsSync(path.join(candidate, '.mcp.json')))
+      return candidate;
+  }
+  return null;
+}
 
 /** sessions this server started (their first message used --session-id, later ones --resume) */
 const sessions = new Set<string>();
@@ -83,10 +105,16 @@ function chat(root: string, message: string, session: string | null, req: http.I
   const resume = sessions.has(id);
   const env = { ...process.env };
   delete env.CLAUDECODE; // this server may itself run inside Claude Code
+  const pluginDir = localPluginDir();
+  const toolNames = ['get_model', 'get_views', 'set_map_insights', 'clear_map_insights', 'propose_change', 'apply_proposal', 'discard_proposal', 'show_map'];
+  const allowed = toolNames.flatMap((name) => [
+    `mcp__plugin_vibeblocks_vibeblocks__${name}`,
+    `mcp__vibeblocks__${name}`,
+  ]);
   const args = ['-p', '--output-format', 'stream-json', '--verbose', '--include-partial-messages',
     '--permission-mode', 'acceptEdits',
-    // the VibeBlocks tools, under either name (installed as a plugin, or as a project MCP server)
-    '--allowedTools', 'mcp__plugin_vibeblocks_vibeblocks', 'mcp__vibeblocks',
+    ...(pluginDir ? ['--plugin-dir', pluginDir] : []),
+    '--allowedTools', ...allowed,
     '--append-system-prompt', CHAT_PROMPT, ...(resume ? ['--resume', id] : ['--session-id', id])];
   const child = spawn(process.env.VIBEBLOCKS_CLAUDE ?? 'claude', args, { cwd: root, env, stdio: ['pipe', 'pipe', 'pipe'] });
   res.writeHead(200, { 'content-type': 'application/x-ndjson', 'cache-control': 'no-store' });

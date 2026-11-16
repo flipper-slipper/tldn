@@ -1,0 +1,17 @@
+{
+  "description": "Use the live VibeBlocks diagram when Claude discusses architecture or improvements in ordinary chat.",
+  "hooks": {
+    "UserPromptSubmit": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node",
+            "args": ["${CLAUDE_PLUGIN_ROOT}/hooks/chat-map-context.cjs"],
+            "timeout": 5
+          }
+        ]
+      }
+    ]
+  }
+}

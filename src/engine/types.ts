@@ -53,11 +53,20 @@ export interface ComputedView {
   edges: ViewEdge[];
 }
 
+/** Grounded diagram annotation written by Claude with set_map_insights. */
+export interface MapInsight {
+  id: string;
+  title: string;
+  detail: string;
+  target: { type: 'node' | 'edge'; id: string };
+}
+
 export interface Views {
   views: ComputedView[];
+  insights?: MapInsight[];
   /** the model the views were drawn from (proposal applied, removed items kept so they can be shown) */
   model: Model;
-  proposal?: { summary: string };
+  proposal?: { summary: string; version?: string };
 }
 
 export const viewIdFor = (level: Level, scope?: string) => (level === 'components' ? `components:${scope}` : level);

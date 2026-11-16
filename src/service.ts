@@ -6,8 +6,10 @@ import { applyOps } from './model/ops';
 import { repoReader } from './model/validate';
 import { coverage, coverageWarning, expandRef } from './model/coverage';
 import { readback } from './model/readback';
+import { sourceText, findDeclarationLine, declarationEnd } from './model/source';
 import { loadModel, loadProposal, saveModel, saveProposal } from './model/store';
 import { computeViews } from './engine/likec4';
+import { readMapInsights, writeMapInsights, clearMapInsights } from './model/insights';
 import type { Views } from './engine/types';
 
 export function resolveRoot(p?: string): string {
@@ -94,10 +96,14 @@ export async function getViews(root: string): Promise<Views & { errors?: unknown
       const r = applyOps(l.model, p.ops, null);
       if (r.model) proposed = { model: r.model, summary: p.summary };
     }
-    hit = { stamp, views: computeViews(l.model, proposed).then((v) => ({ ...v, model: withFiles(root, v.model) })) };
+    hit = { stamp, views: computeViews(l.model, proposed).then((v) => ({ ...v, model: withFiles(root, v.model), proposal: p && proposed ? { summary: proposed.summary, version: p.created } : undefined })) };
     cache.set(root, hit);
   }
-  return hit.views;
+  const current = await hit.views;
+  const nodeIds = new Set(current.views.flatMap((v) => v.nodes.map((n) => n.id)));
+  const edgeIds = new Set(current.views.flatMap((v) => v.edges.map((e) => e.id)));
+  const insights = readMapInsights(root).filter((i) => (i.target.type === 'node' ? nodeIds : edgeIds).has(i.target.id));
+  return { ...current, insights };
 }
 
 /** The model the map gets: folder refs ("dir/") replaced by the files in them, so the Code level can open each one. */
@@ -131,30 +137,22 @@ export async function mapSnapshot(root: string, budget = 1_500_000) {
 export const codeKey = (file: string, symbol?: string) => `${file}#${symbol ?? ''}`;
 
 export function readCode(root: string, file: string, symbol?: string) {
-  const text = repoReader(root)(file);
-  if (text === null) return { error: `No file ${file} in this repo.` };
-  const lines = text.split('\n');
-  let start = -1, end = -1;
-  if (symbol) {
-    const decl = new RegExp(`\\b(class|function|const|let|var|def|interface|type|enum)\\s+${symbol.replace(/[^\w$]/g, '')}\\b`);
-    start = lines.findIndex((l) => decl.test(l));
-    if (start < 0) start = lines.findIndex((l) => new RegExp(`\\b${symbol.replace(/[^\w$]/g, '')}\\b`).test(l));
-    if (start >= 0) end = blockEnd(lines, start);
-  }
-  return { file, text, start: start + 1 || undefined, end: end >= 0 ? end + 1 : undefined };
-}
-
-function blockEnd(lines: string[], start: number): number {
-  let depth = 0, opened = false;
-  for (let i = start; i < lines.length; i++) {
-    for (const ch of lines[i].replace(/(['"`])(?:\\.|(?!\1).)*\1/g, '')) {
-      if (ch === '{') { depth++; opened = true; }
-      else if (ch === '}') depth--;
-    }
-    if (opened && depth <= 0) return i;
-    if (!opened && i > start && /\S/.test(lines[i]) && !/^\s/.test(lines[i])) return i - 1; // python-style: next unindented line
-  }
-  return lines.length - 1;
+  // Check the real path and source text, not a loose substring match; source links must
+  // not open a wrong function because its name happens to appear in a comment or string.
+  const text = sourceText(root, file);
+  if (text === null) return { file, text: '', error: `The source file "${file}" is missing or cannot be read. Check its location and update the map reference.` };
+  if (!symbol) return { file, text };
+  const start = findDeclarationLine(text, symbol);
+  if (start < 0) return { file, text, error: `The symbol "${symbol}" is not declared in "${file}". This reference needs updating.`, start: undefined, end: undefined };
+  return { file, text, start: start + 1, end: declarationEnd(text, start) + 1 };
 }
 
 const slug = (s: string) => s.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').replace(/^(\d)/, 's$1') || 'system';
+
+/** Save review annotations for a CLI or browser agent, then auto-display them on the open map. */
+export async function setMapInsights(root: string, items: unknown) {
+  const views = await getViews(root);
+  if (!('model' in views)) return { saved: false, error: 'Draw an architecture map first.' };
+  return writeMapInsights(root, views.model, views.views, items);
+}
+export { clearMapInsights };

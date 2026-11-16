@@ -271,10 +271,10 @@ function mergeDefs(...defs) {
 function cloneDef(schema) {
   return mergeDefs(schema._zod.def);
 }
-function getElementAtPath(obj, path11) {
-  if (!path11)
+function getElementAtPath(obj, path14) {
+  if (!path14)
     return obj;
-  return path11.reduce((acc, key) => acc?.[key], obj);
+  return path14.reduce((acc, key) => acc?.[key], obj);
 }
 function promiseAllObject(promisesObj) {
   const keys2 = Object.keys(promisesObj);
@@ -533,11 +533,11 @@ function explicitlyAborted(x14, startIndex = 0) {
   }
   return false;
 }
-function prefixIssues(path11, issues) {
+function prefixIssues(path14, issues) {
   return issues.map((iss) => {
     var _a4;
     (_a4 = iss).path ?? (_a4.path = []);
-    iss.path.unshift(path11);
+    iss.path.unshift(path14);
     return iss;
   });
 }
@@ -1070,16 +1070,16 @@ function flattenError(error62, mapper = (issue2) => issue2.message) {
 }
 function formatError(error62, mapper = (issue2) => issue2.message) {
   const fieldErrors = { _errors: [] };
-  const processError = (error63, path11 = []) => {
+  const processError = (error63, path14 = []) => {
     for (const issue2 of error63.issues) {
       if (issue2.code === "invalid_union" && issue2.errors.length) {
-        issue2.errors.map((issues) => processError({ issues }, [...path11, ...issue2.path]));
+        issue2.errors.map((issues) => processError({ issues }, [...path14, ...issue2.path]));
       } else if (issue2.code === "invalid_key") {
-        processError({ issues: issue2.issues }, [...path11, ...issue2.path]);
+        processError({ issues: issue2.issues }, [...path14, ...issue2.path]);
       } else if (issue2.code === "invalid_element") {
-        processError({ issues: issue2.issues }, [...path11, ...issue2.path]);
+        processError({ issues: issue2.issues }, [...path14, ...issue2.path]);
       } else {
-        const fullpath = [...path11, ...issue2.path];
+        const fullpath = [...path14, ...issue2.path];
         if (fullpath.length === 0) {
           fieldErrors._errors.push(mapper(issue2));
         } else {
@@ -1118,17 +1118,17 @@ function formatError(error62, mapper = (issue2) => issue2.message) {
 }
 function treeifyError(error62, mapper = (issue2) => issue2.message) {
   const result = { errors: [] };
-  const processError = (error63, path11 = []) => {
+  const processError = (error63, path14 = []) => {
     var _a4;
     for (const issue2 of error63.issues) {
       if (issue2.code === "invalid_union" && issue2.errors.length) {
-        issue2.errors.map((issues) => processError({ issues }, [...path11, ...issue2.path]));
+        issue2.errors.map((issues) => processError({ issues }, [...path14, ...issue2.path]));
       } else if (issue2.code === "invalid_key") {
-        processError({ issues: issue2.issues }, [...path11, ...issue2.path]);
+        processError({ issues: issue2.issues }, [...path14, ...issue2.path]);
       } else if (issue2.code === "invalid_element") {
-        processError({ issues: issue2.issues }, [...path11, ...issue2.path]);
+        processError({ issues: issue2.issues }, [...path14, ...issue2.path]);
       } else {
-        const fullpath = [...path11, ...issue2.path];
+        const fullpath = [...path14, ...issue2.path];
         if (fullpath.length === 0) {
           result.errors.push(mapper(issue2));
           continue;
@@ -1167,8 +1167,8 @@ function treeifyError(error62, mapper = (issue2) => issue2.message) {
 }
 function toDotPath(_path) {
   const segs = [];
-  const path11 = _path.map((seg) => typeof seg === "object" ? seg.key : seg);
-  for (const seg of path11) {
+  const path14 = _path.map((seg) => typeof seg === "object" ? seg.key : seg);
+  for (const seg of path14) {
     if (typeof seg === "number")
       segs.push(`[${seg}]`);
     else if (typeof seg === "symbol")
@@ -4586,7 +4586,7 @@ function isRef(value) {
 function cloneIssues(issues) {
   return issues.map((iss) => iss.path ? { ...iss, path: iss.path.slice() } : { ...iss });
 }
-function isRecursive(inst, stack, resolve5) {
+function isRecursive(inst, stack, resolve7) {
   const cached2 = recursive.get(inst);
   if (cached2 !== void 0)
     return cached2 ? PROVEN : NONE;
@@ -4596,7 +4596,7 @@ function isRecursive(inst, stack, resolve5) {
   let result = NONE;
   const check2 = (child) => {
     if (result !== PROVEN && child?._zod) {
-      const answer = isRecursive(child, stack, resolve5);
+      const answer = isRecursive(child, stack, resolve7);
       if (answer > result)
         result = answer;
     }
@@ -4607,7 +4607,7 @@ function isRecursive(inst, stack, resolve5) {
       const desc = Object.getOwnPropertyDescriptor(sh, key);
       if (spread && !desc.enumerable)
         continue;
-      const child = desc.get ? ASSUMED : desc.value?._zod ? isRecursive(desc.value, stack, resolve5) : NONE;
+      const child = desc.get ? ASSUMED : desc.value?._zod ? isRecursive(desc.value, stack, resolve7) : NONE;
       if (child > answer)
         answer = child;
     }
@@ -4671,7 +4671,7 @@ function isRecursive(inst, stack, resolve5) {
       break;
     // `$ZodLazy` caches its inner on the def, so a resolved edge is followed exactly
     case "lazy": {
-      const inner = def._cachedInner ?? (resolve5 ? inst._zod.innerType : void 0);
+      const inner = def._cachedInner ?? (resolve7 ? inst._zod.innerType : void 0);
       merge4(inner ? isRecursive(inner, stack, false) : ASSUMED);
       break;
     }
@@ -19362,13 +19362,13 @@ function resolveRef(ref, ctx) {
   if (!ref.startsWith("#")) {
     throw new Error("External $ref is not supported, only local refs (#/...) are allowed");
   }
-  const path11 = ref.slice(1).split("/").filter(Boolean);
-  if (path11.length === 0) {
+  const path14 = ref.slice(1).split("/").filter(Boolean);
+  if (path14.length === 0) {
     return ctx.rootSchema;
   }
   const defsKey = ctx.version === "draft-2020-12" ? "$defs" : "definitions";
-  if (path11[0] === defsKey) {
-    const key = path11[1] === void 0 ? void 0 : decodeJSONPointerSegment(path11[1]);
+  if (path14[0] === defsKey) {
+    const key = path14[1] === void 0 ? void 0 : decodeJSONPointerSegment(path14[1]);
     if (!key || !ctx.defs[key]) {
       throw new Error(`Reference not found: ${ref}`);
     }
@@ -23416,7 +23416,7 @@ var require_compile = __commonJS({
       const schOrFunc = root4.refs[ref];
       if (schOrFunc)
         return schOrFunc;
-      let _sch = resolve5.call(this, root4, ref);
+      let _sch = resolve7.call(this, root4, ref);
       if (_sch === void 0) {
         const schema = (_a4 = root4.localRefs) === null || _a4 === void 0 ? void 0 : _a4[ref];
         const { schemaId } = this.opts;
@@ -23443,7 +23443,7 @@ var require_compile = __commonJS({
     function sameSchemaEnv(s1, s23) {
       return s1.schema === s23.schema && s1.root === s23.root && s1.baseId === s23.baseId;
     }
-    function resolve5(root4, ref) {
+    function resolve7(root4, ref) {
       let sch;
       while (typeof (sch = this.refs[ref]) == "string")
         ref = sch;
@@ -23694,8 +23694,8 @@ var require_utils = __commonJS({
       }
       return ind;
     }
-    function removeDotSegments(path11) {
-      let input2 = path11;
+    function removeDotSegments(path14) {
+      let input2 = path14;
       const output2 = [];
       let nextSlash = -1;
       let len = 0;
@@ -23769,11 +23769,11 @@ var require_utils = __commonJS({
       }
       return output2.join("");
     }
-    function removeDotSegmentsRelative(path11) {
-      if (path11 === "" || path11[0] === "/") {
-        return removeDotSegments(path11);
+    function removeDotSegmentsRelative(path14) {
+      if (path14 === "" || path14[0] === "/") {
+        return removeDotSegments(path14);
       }
-      const segments = path11.split("/");
+      const segments = path14.split("/");
       const last = segments.length - 1;
       const output2 = [];
       let trailingDirectory = false;
@@ -24136,8 +24136,8 @@ var require_schemes = __commonJS({
       }
       if (wsComponent.resourceName) {
         const queryIndex = wsComponent.resourceName.indexOf("?");
-        const path11 = queryIndex === -1 ? wsComponent.resourceName : wsComponent.resourceName.slice(0, queryIndex);
-        wsComponent.path = path11 && path11 !== "/" ? path11 : void 0;
+        const path14 = queryIndex === -1 ? wsComponent.resourceName : wsComponent.resourceName.slice(0, queryIndex);
+        wsComponent.path = path14 && path14 !== "/" ? path14 : void 0;
         wsComponent.query = queryIndex === -1 ? void 0 : wsComponent.resourceName.slice(queryIndex + 1);
         wsComponent.resourceName = void 0;
       }
@@ -24307,7 +24307,7 @@ var require_fast_uri = __commonJS({
       }
       return uri;
     }
-    function resolve5(baseURI, relativeURI, options) {
+    function resolve7(baseURI, relativeURI, options) {
       const schemelessOptions = options ? Object.assign({ scheme: "null" }, options) : { scheme: "null" };
       const {
         parsed: baseParsed,
@@ -24698,7 +24698,7 @@ var require_fast_uri = __commonJS({
     var fastUri = {
       SCHEMES,
       normalize: normalize4,
-      resolve: resolve5,
+      resolve: resolve7,
       resolveComponent,
       equal,
       serialize: serialize3,
@@ -27674,12 +27674,12 @@ var require_dist = __commonJS({
         throw new Error(`Unknown format "${name}"`);
       return f19;
     };
-    function addFormats(ajv, list2, fs11, exportName) {
+    function addFormats(ajv, list2, fs14, exportName) {
       var _a4;
       var _b;
       (_a4 = (_b = ajv.opts.code).formats) !== null && _a4 !== void 0 ? _a4 : _b.formats = (0, codegen_1._)`require("ajv-formats/dist/formats").${exportName}`;
       for (const f19 of list2)
-        ajv.addFormat(f19, fs11[f19]);
+        ajv.addFormat(f19, fs14[f19]);
     }
     module2.exports = exports2 = formatsPlugin;
     Object.defineProperty(exports2, "__esModule", { value: true });
@@ -27764,17 +27764,17 @@ var require_visit = __commonJS({
     visit3.BREAK = BREAK;
     visit3.SKIP = SKIP;
     visit3.REMOVE = REMOVE;
-    function visit_(key, node4, visitor, path11) {
-      const ctrl = callVisitor(key, node4, visitor, path11);
+    function visit_(key, node4, visitor, path14) {
+      const ctrl = callVisitor(key, node4, visitor, path14);
       if (identity3.isNode(ctrl) || identity3.isPair(ctrl)) {
-        replaceNode(key, path11, ctrl);
-        return visit_(key, ctrl, visitor, path11);
+        replaceNode(key, path14, ctrl);
+        return visit_(key, ctrl, visitor, path14);
       }
       if (typeof ctrl !== "symbol") {
         if (identity3.isCollection(node4)) {
-          path11 = Object.freeze(path11.concat(node4));
+          path14 = Object.freeze(path14.concat(node4));
           for (let i26 = 0; i26 < node4.items.length; ++i26) {
-            const ci2 = visit_(i26, node4.items[i26], visitor, path11);
+            const ci2 = visit_(i26, node4.items[i26], visitor, path14);
             if (typeof ci2 === "number")
               i26 = ci2 - 1;
             else if (ci2 === BREAK)
@@ -27785,13 +27785,13 @@ var require_visit = __commonJS({
             }
           }
         } else if (identity3.isPair(node4)) {
-          path11 = Object.freeze(path11.concat(node4));
-          const ck = visit_("key", node4.key, visitor, path11);
+          path14 = Object.freeze(path14.concat(node4));
+          const ck = visit_("key", node4.key, visitor, path14);
           if (ck === BREAK)
             return BREAK;
           else if (ck === REMOVE)
             node4.key = null;
-          const cv = visit_("value", node4.value, visitor, path11);
+          const cv = visit_("value", node4.value, visitor, path14);
           if (cv === BREAK)
             return BREAK;
           else if (cv === REMOVE)
@@ -27812,17 +27812,17 @@ var require_visit = __commonJS({
     visitAsync.BREAK = BREAK;
     visitAsync.SKIP = SKIP;
     visitAsync.REMOVE = REMOVE;
-    async function visitAsync_(key, node4, visitor, path11) {
-      const ctrl = await callVisitor(key, node4, visitor, path11);
+    async function visitAsync_(key, node4, visitor, path14) {
+      const ctrl = await callVisitor(key, node4, visitor, path14);
       if (identity3.isNode(ctrl) || identity3.isPair(ctrl)) {
-        replaceNode(key, path11, ctrl);
-        return visitAsync_(key, ctrl, visitor, path11);
+        replaceNode(key, path14, ctrl);
+        return visitAsync_(key, ctrl, visitor, path14);
       }
       if (typeof ctrl !== "symbol") {
         if (identity3.isCollection(node4)) {
-          path11 = Object.freeze(path11.concat(node4));
+          path14 = Object.freeze(path14.concat(node4));
           for (let i26 = 0; i26 < node4.items.length; ++i26) {
-            const ci2 = await visitAsync_(i26, node4.items[i26], visitor, path11);
+            const ci2 = await visitAsync_(i26, node4.items[i26], visitor, path14);
             if (typeof ci2 === "number")
               i26 = ci2 - 1;
             else if (ci2 === BREAK)
@@ -27833,13 +27833,13 @@ var require_visit = __commonJS({
             }
           }
         } else if (identity3.isPair(node4)) {
-          path11 = Object.freeze(path11.concat(node4));
-          const ck = await visitAsync_("key", node4.key, visitor, path11);
+          path14 = Object.freeze(path14.concat(node4));
+          const ck = await visitAsync_("key", node4.key, visitor, path14);
           if (ck === BREAK)
             return BREAK;
           else if (ck === REMOVE)
             node4.key = null;
-          const cv = await visitAsync_("value", node4.value, visitor, path11);
+          const cv = await visitAsync_("value", node4.value, visitor, path14);
           if (cv === BREAK)
             return BREAK;
           else if (cv === REMOVE)
@@ -27866,23 +27866,23 @@ var require_visit = __commonJS({
       }
       return visitor;
     }
-    function callVisitor(key, node4, visitor, path11) {
+    function callVisitor(key, node4, visitor, path14) {
       if (typeof visitor === "function")
-        return visitor(key, node4, path11);
+        return visitor(key, node4, path14);
       if (identity3.isMap(node4))
-        return visitor.Map?.(key, node4, path11);
+        return visitor.Map?.(key, node4, path14);
       if (identity3.isSeq(node4))
-        return visitor.Seq?.(key, node4, path11);
+        return visitor.Seq?.(key, node4, path14);
       if (identity3.isPair(node4))
-        return visitor.Pair?.(key, node4, path11);
+        return visitor.Pair?.(key, node4, path14);
       if (identity3.isScalar(node4))
-        return visitor.Scalar?.(key, node4, path11);
+        return visitor.Scalar?.(key, node4, path14);
       if (identity3.isAlias(node4))
-        return visitor.Alias?.(key, node4, path11);
+        return visitor.Alias?.(key, node4, path14);
       return void 0;
     }
-    function replaceNode(key, path11, node4) {
-      const parent2 = path11[path11.length - 1];
+    function replaceNode(key, path14, node4) {
+      const parent2 = path14[path14.length - 1];
       if (identity3.isCollection(parent2)) {
         parent2.items[key] = node4;
       } else if (identity3.isPair(parent2)) {
@@ -28494,10 +28494,10 @@ var require_Collection = __commonJS({
     var createNode = require_createNode();
     var identity3 = require_identity();
     var Node3 = require_Node();
-    function collectionFromPath(schema, path11, value) {
+    function collectionFromPath(schema, path14, value) {
       let v16 = value;
-      for (let i26 = path11.length - 1; i26 >= 0; --i26) {
-        const k15 = path11[i26];
+      for (let i26 = path14.length - 1; i26 >= 0; --i26) {
+        const k15 = path14[i26];
         if (typeof k15 === "number" && Number.isInteger(k15) && k15 >= 0) {
           const a26 = [];
           a26[k15] = v16;
@@ -28516,7 +28516,7 @@ var require_Collection = __commonJS({
         sourceObjects: /* @__PURE__ */ new Map()
       });
     }
-    var isEmptyPath = (path11) => path11 == null || typeof path11 === "object" && !!path11[Symbol.iterator]().next().done;
+    var isEmptyPath = (path14) => path14 == null || typeof path14 === "object" && !!path14[Symbol.iterator]().next().done;
     var Collection = class extends Node3.NodeBase {
       constructor(type, schema) {
         super(type);
@@ -28546,11 +28546,11 @@ var require_Collection = __commonJS({
        * be a Pair instance or a `{ key, value }` object, which may not have a key
        * that already exists in the map.
        */
-      addIn(path11, value) {
-        if (isEmptyPath(path11))
+      addIn(path14, value) {
+        if (isEmptyPath(path14))
           this.add(value);
         else {
-          const [key, ...rest] = path11;
+          const [key, ...rest] = path14;
           const node4 = this.get(key, true);
           if (identity3.isCollection(node4))
             node4.addIn(rest, value);
@@ -28564,8 +28564,8 @@ var require_Collection = __commonJS({
        * Removes a value from the collection.
        * @returns `true` if the item was found and removed.
        */
-      deleteIn(path11) {
-        const [key, ...rest] = path11;
+      deleteIn(path14) {
+        const [key, ...rest] = path14;
         if (rest.length === 0)
           return this.delete(key);
         const node4 = this.get(key, true);
@@ -28579,8 +28579,8 @@ var require_Collection = __commonJS({
        * scalar values from their surrounding node; to disable set `keepScalar` to
        * `true` (collections are always returned intact).
        */
-      getIn(path11, keepScalar) {
-        const [key, ...rest] = path11;
+      getIn(path14, keepScalar) {
+        const [key, ...rest] = path14;
         const node4 = this.get(key, true);
         if (rest.length === 0)
           return !keepScalar && identity3.isScalar(node4) ? node4.value : node4;
@@ -28598,8 +28598,8 @@ var require_Collection = __commonJS({
       /**
        * Checks if the collection includes a value with the key `key`.
        */
-      hasIn(path11) {
-        const [key, ...rest] = path11;
+      hasIn(path14) {
+        const [key, ...rest] = path14;
         if (rest.length === 0)
           return this.has(key);
         const node4 = this.get(key, true);
@@ -28609,8 +28609,8 @@ var require_Collection = __commonJS({
        * Sets a value in this collection. For `!!set`, `value` needs to be a
        * boolean to add/remove the item from the set.
        */
-      setIn(path11, value) {
-        const [key, ...rest] = path11;
+      setIn(path14, value) {
+        const [key, ...rest] = path14;
         if (rest.length === 0) {
           this.set(key, value);
         } else {
@@ -31125,9 +31125,9 @@ var require_Document = __commonJS({
           this.contents.add(value);
       }
       /** Adds a value to the document. */
-      addIn(path11, value) {
+      addIn(path14, value) {
         if (assertCollection(this.contents))
-          this.contents.addIn(path11, value);
+          this.contents.addIn(path14, value);
       }
       /**
        * Create a new `Alias` node, ensuring that the target `node` has the required anchor.
@@ -31202,14 +31202,14 @@ var require_Document = __commonJS({
        * Removes a value from the document.
        * @returns `true` if the item was found and removed.
        */
-      deleteIn(path11) {
-        if (Collection.isEmptyPath(path11)) {
+      deleteIn(path14) {
+        if (Collection.isEmptyPath(path14)) {
           if (this.contents == null)
             return false;
           this.contents = null;
           return true;
         }
-        return assertCollection(this.contents) ? this.contents.deleteIn(path11) : false;
+        return assertCollection(this.contents) ? this.contents.deleteIn(path14) : false;
       }
       /**
        * Returns item at `key`, or `undefined` if not found. By default unwraps
@@ -31224,10 +31224,10 @@ var require_Document = __commonJS({
        * scalar values from their surrounding node; to disable set `keepScalar` to
        * `true` (collections are always returned intact).
        */
-      getIn(path11, keepScalar) {
-        if (Collection.isEmptyPath(path11))
+      getIn(path14, keepScalar) {
+        if (Collection.isEmptyPath(path14))
           return !keepScalar && identity3.isScalar(this.contents) ? this.contents.value : this.contents;
-        return identity3.isCollection(this.contents) ? this.contents.getIn(path11, keepScalar) : void 0;
+        return identity3.isCollection(this.contents) ? this.contents.getIn(path14, keepScalar) : void 0;
       }
       /**
        * Checks if the document includes a value with the key `key`.
@@ -31238,10 +31238,10 @@ var require_Document = __commonJS({
       /**
        * Checks if the document includes a value at `path`.
        */
-      hasIn(path11) {
-        if (Collection.isEmptyPath(path11))
+      hasIn(path14) {
+        if (Collection.isEmptyPath(path14))
           return this.contents !== void 0;
-        return identity3.isCollection(this.contents) ? this.contents.hasIn(path11) : false;
+        return identity3.isCollection(this.contents) ? this.contents.hasIn(path14) : false;
       }
       /**
        * Sets a value in this document. For `!!set`, `value` needs to be a
@@ -31258,13 +31258,13 @@ var require_Document = __commonJS({
        * Sets a value in this document. For `!!set`, `value` needs to be a
        * boolean to add/remove the item from the set.
        */
-      setIn(path11, value) {
-        if (Collection.isEmptyPath(path11)) {
+      setIn(path14, value) {
+        if (Collection.isEmptyPath(path14)) {
           this.contents = value;
         } else if (this.contents == null) {
-          this.contents = Collection.collectionFromPath(this.schema, Array.from(path11), value);
+          this.contents = Collection.collectionFromPath(this.schema, Array.from(path14), value);
         } else if (assertCollection(this.contents)) {
-          this.contents.setIn(path11, value);
+          this.contents.setIn(path14, value);
         }
       }
       /**
@@ -31650,10 +31650,10 @@ var require_resolve_block_map = __commonJS({
       let offset = bm.offset;
       let commentEnd = null;
       for (const collItem of bm.items) {
-        const { start: start2, key, sep: sep2, value } = collItem;
+        const { start: start2, key, sep: sep3, value } = collItem;
         const keyProps = resolveProps.resolveProps(start2, {
           indicator: "explicit-key-ind",
-          next: key ?? sep2?.[0],
+          next: key ?? sep3?.[0],
           offset,
           onError,
           parentIndent: bm.indent,
@@ -31667,7 +31667,7 @@ var require_resolve_block_map = __commonJS({
             else if ("indent" in key && key.indent !== bm.indent)
               onError(offset, "BAD_INDENT", startColMsg);
           }
-          if (!keyProps.anchor && !keyProps.tag && !sep2) {
+          if (!keyProps.anchor && !keyProps.tag && !sep3) {
             commentEnd = keyProps.end;
             if (keyProps.comment) {
               if (map4.comment)
@@ -31691,7 +31691,7 @@ var require_resolve_block_map = __commonJS({
         ctx.atKey = false;
         if (utilMapIncludes.mapIncludes(ctx, map4.items, keyNode))
           onError(keyStart, "DUPLICATE_KEY", "Map keys must be unique");
-        const valueProps = resolveProps.resolveProps(sep2 ?? [], {
+        const valueProps = resolveProps.resolveProps(sep3 ?? [], {
           indicator: "map-value-ind",
           next: value,
           offset: keyNode.range[2],
@@ -31707,7 +31707,7 @@ var require_resolve_block_map = __commonJS({
             if (ctx.options.strict && keyProps.start < valueProps.found.offset - 1024)
               onError(keyNode.range, "KEY_OVER_1024_CHARS", "The : indicator must be at most 1024 chars after the start of an implicit block mapping key");
           }
-          const valueNode = value ? composeNode(ctx, value, valueProps, onError) : composeEmptyNode(ctx, offset, sep2, null, valueProps, onError);
+          const valueNode = value ? composeNode(ctx, value, valueProps, onError) : composeEmptyNode(ctx, offset, sep3, null, valueProps, onError);
           if (ctx.schema.compat)
             utilFlowIndentCheck.flowIndentCheck(bm.indent, value, onError);
           offset = valueNode.range[2];
@@ -31798,7 +31798,7 @@ var require_resolve_end = __commonJS({
       let comment3 = "";
       if (end) {
         let hasSpace = false;
-        let sep2 = "";
+        let sep3 = "";
         for (const token of end) {
           const { source, type } = token;
           switch (type) {
@@ -31812,13 +31812,13 @@ var require_resolve_end = __commonJS({
               if (!comment3)
                 comment3 = cb;
               else
-                comment3 += sep2 + cb;
-              sep2 = "";
+                comment3 += sep3 + cb;
+              sep3 = "";
               break;
             }
             case "newline":
               if (comment3)
-                sep2 += source;
+                sep3 += source;
               hasSpace = true;
               break;
             default:
@@ -31861,18 +31861,18 @@ var require_resolve_flow_collection = __commonJS({
       let offset = fc2.offset + fc2.start.source.length;
       for (let i26 = 0; i26 < fc2.items.length; ++i26) {
         const collItem = fc2.items[i26];
-        const { start: start2, key, sep: sep2, value } = collItem;
+        const { start: start2, key, sep: sep3, value } = collItem;
         const props = resolveProps.resolveProps(start2, {
           flow: fcName,
           indicator: "explicit-key-ind",
-          next: key ?? sep2?.[0],
+          next: key ?? sep3?.[0],
           offset,
           onError,
           parentIndent: fc2.indent,
           startOnNewline: false
         });
         if (!props.found) {
-          if (!props.anchor && !props.tag && !sep2 && !value) {
+          if (!props.anchor && !props.tag && !sep3 && !value) {
             if (i26 === 0 && props.comma)
               onError(props.comma, "UNEXPECTED_TOKEN", `Unexpected , in ${fcName}`);
             else if (i26 < fc2.items.length - 1)
@@ -31926,8 +31926,8 @@ var require_resolve_flow_collection = __commonJS({
             }
           }
         }
-        if (!isMap2 && !sep2 && !props.found) {
-          const valueNode = value ? composeNode(ctx, value, props, onError) : composeEmptyNode(ctx, props.end, sep2, null, props, onError);
+        if (!isMap2 && !sep3 && !props.found) {
+          const valueNode = value ? composeNode(ctx, value, props, onError) : composeEmptyNode(ctx, props.end, sep3, null, props, onError);
           coll.items.push(valueNode);
           offset = valueNode.range[2];
           if (isBlock(value))
@@ -31939,7 +31939,7 @@ var require_resolve_flow_collection = __commonJS({
           if (isBlock(key))
             onError(keyNode.range, "BLOCK_IN_FLOW", blockMsg);
           ctx.atKey = false;
-          const valueProps = resolveProps.resolveProps(sep2 ?? [], {
+          const valueProps = resolveProps.resolveProps(sep3 ?? [], {
             flow: fcName,
             indicator: "map-value-ind",
             next: value,
@@ -31950,8 +31950,8 @@ var require_resolve_flow_collection = __commonJS({
           });
           if (valueProps.found) {
             if (!isMap2 && !props.found && ctx.options.strict) {
-              if (sep2)
-                for (const st4 of sep2) {
+              if (sep3)
+                for (const st4 of sep3) {
                   if (st4 === valueProps.found)
                     break;
                   if (st4.type === "newline") {
@@ -31968,7 +31968,7 @@ var require_resolve_flow_collection = __commonJS({
             else
               onError(valueProps.start, "MISSING_CHAR", `Missing , or : between ${fcName} items`);
           }
-          const valueNode = value ? composeNode(ctx, value, valueProps, onError) : valueProps.found ? composeEmptyNode(ctx, valueProps.end, sep2, null, valueProps, onError) : null;
+          const valueNode = value ? composeNode(ctx, value, valueProps, onError) : valueProps.found ? composeEmptyNode(ctx, valueProps.end, sep3, null, valueProps, onError) : null;
           if (valueNode) {
             if (isBlock(value))
               onError(valueNode.range, "BLOCK_IN_FLOW", blockMsg);
@@ -32148,7 +32148,7 @@ var require_resolve_block_scalar = __commonJS({
           chompStart = i26 + 1;
       }
       let value = "";
-      let sep2 = "";
+      let sep3 = "";
       let prevMoreIndented = false;
       for (let i26 = 0; i26 < contentStart; ++i26)
         value += lines2[i26][0].slice(trimIndent) + "\n";
@@ -32165,24 +32165,24 @@ var require_resolve_block_scalar = __commonJS({
           indent3 = "";
         }
         if (type === Scalar.Scalar.BLOCK_LITERAL) {
-          value += sep2 + indent3.slice(trimIndent) + content;
-          sep2 = "\n";
+          value += sep3 + indent3.slice(trimIndent) + content;
+          sep3 = "\n";
         } else if (indent3.length > trimIndent || content[0] === "	") {
-          if (sep2 === " ")
-            sep2 = "\n";
-          else if (!prevMoreIndented && sep2 === "\n")
-            sep2 = "\n\n";
-          value += sep2 + indent3.slice(trimIndent) + content;
-          sep2 = "\n";
+          if (sep3 === " ")
+            sep3 = "\n";
+          else if (!prevMoreIndented && sep3 === "\n")
+            sep3 = "\n\n";
+          value += sep3 + indent3.slice(trimIndent) + content;
+          sep3 = "\n";
           prevMoreIndented = true;
         } else if (content === "") {
-          if (sep2 === "\n")
+          if (sep3 === "\n")
             value += "\n";
           else
-            sep2 = "\n";
+            sep3 = "\n";
         } else {
-          value += sep2 + content;
-          sep2 = " ";
+          value += sep3 + content;
+          sep3 = " ";
           prevMoreIndented = false;
         }
       }
@@ -32365,25 +32365,25 @@ var require_resolve_flow_scalar = __commonJS({
         trimBoth = /^[ \t]+|[ \t]+$/g;
       }
       let res = match2[1].replace(trimEnd, "");
-      let sep2 = " ";
+      let sep3 = " ";
       let pos = line.lastIndex;
       while (match2 = line.exec(source)) {
         const lm = match2[1].replace(trimBoth, "");
         if (lm === "") {
-          if (sep2 === "\n")
-            res += sep2;
+          if (sep3 === "\n")
+            res += sep3;
           else
-            sep2 = "\n";
+            sep3 = "\n";
         } else {
-          res += sep2 + lm;
-          sep2 = " ";
+          res += sep3 + lm;
+          sep3 = " ";
         }
         pos = line.lastIndex;
       }
       const last = /[ \t]*(.*)/sy;
       last.lastIndex = pos;
       match2 = last.exec(source);
-      return res + sep2 + (match2?.[1] ?? "");
+      return res + sep3 + (match2?.[1] ?? "");
     }
     function doubleQuotedValue(source, onError) {
       let res = "";
@@ -33193,14 +33193,14 @@ var require_cst_stringify = __commonJS({
         }
       }
     }
-    function stringifyItem({ start: start2, key, sep: sep2, value }) {
+    function stringifyItem({ start: start2, key, sep: sep3, value }) {
       let res = "";
       for (const st4 of start2)
         res += st4.source;
       if (key)
         res += stringifyToken(key);
-      if (sep2)
-        for (const st4 of sep2)
+      if (sep3)
+        for (const st4 of sep3)
           res += st4.source;
       if (value)
         res += stringifyToken(value);
@@ -33225,9 +33225,9 @@ var require_cst_visit = __commonJS({
     visit3.BREAK = BREAK;
     visit3.SKIP = SKIP;
     visit3.REMOVE = REMOVE;
-    visit3.itemAtPath = (cst, path11) => {
+    visit3.itemAtPath = (cst, path14) => {
       let item = cst;
-      for (const [field, index2] of path11) {
+      for (const [field, index2] of path14) {
         const tok = item?.[field];
         if (tok && "items" in tok) {
           item = tok.items[index2];
@@ -33236,23 +33236,23 @@ var require_cst_visit = __commonJS({
       }
       return item;
     };
-    visit3.parentCollection = (cst, path11) => {
-      const parent2 = visit3.itemAtPath(cst, path11.slice(0, -1));
-      const field = path11[path11.length - 1][0];
+    visit3.parentCollection = (cst, path14) => {
+      const parent2 = visit3.itemAtPath(cst, path14.slice(0, -1));
+      const field = path14[path14.length - 1][0];
       const coll = parent2?.[field];
       if (coll && "items" in coll)
         return coll;
       throw new Error("Parent collection not found");
     };
-    function _visit(path11, item, visitor) {
-      let ctrl = visitor(item, path11);
+    function _visit(path14, item, visitor) {
+      let ctrl = visitor(item, path14);
       if (typeof ctrl === "symbol")
         return ctrl;
       for (const field of ["key", "value"]) {
         const token = item[field];
         if (token && "items" in token) {
           for (let i26 = 0; i26 < token.items.length; ++i26) {
-            const ci2 = _visit(Object.freeze(path11.concat([[field, i26]])), token.items[i26], visitor);
+            const ci2 = _visit(Object.freeze(path14.concat([[field, i26]])), token.items[i26], visitor);
             if (typeof ci2 === "number")
               i26 = ci2 - 1;
             else if (ci2 === BREAK)
@@ -33263,10 +33263,10 @@ var require_cst_visit = __commonJS({
             }
           }
           if (typeof ctrl === "function" && field === "key")
-            ctrl = ctrl(item, path11);
+            ctrl = ctrl(item, path14);
         }
       }
-      return typeof ctrl === "function" ? ctrl(item, path11) : ctrl;
+      return typeof ctrl === "function" ? ctrl(item, path14) : ctrl;
     }
     exports2.visit = visit3;
   }
@@ -34367,18 +34367,18 @@ var require_parser = __commonJS({
         if (this.type === "map-value-ind") {
           const prev = getPrevProps(this.peek(2));
           const start2 = getFirstKeyStartProps(prev);
-          let sep2;
+          let sep3;
           if (scalar.end) {
-            sep2 = scalar.end;
-            sep2.push(this.sourceToken);
+            sep3 = scalar.end;
+            sep3.push(this.sourceToken);
             delete scalar.end;
           } else
-            sep2 = [this.sourceToken];
+            sep3 = [this.sourceToken];
           const map4 = {
             type: "block-map",
             offset: scalar.offset,
             indent: scalar.indent,
-            items: [{ start: start2, key: scalar, sep: sep2 }]
+            items: [{ start: start2, key: scalar, sep: sep3 }]
           };
           this.onKeyLine = true;
           this.stack[this.stack.length - 1] = map4;
@@ -34531,15 +34531,15 @@ var require_parser = __commonJS({
                 } else if (isFlowToken(it5.key) && !includesToken(it5.sep, "newline")) {
                   const start3 = getFirstKeyStartProps(it5.start);
                   const key = it5.key;
-                  const sep2 = it5.sep;
-                  sep2.push(this.sourceToken);
+                  const sep3 = it5.sep;
+                  sep3.push(this.sourceToken);
                   delete it5.key;
                   delete it5.sep;
                   this.stack.push({
                     type: "block-map",
                     offset: this.offset,
                     indent: this.indent,
-                    items: [{ start: start3, key, sep: sep2 }]
+                    items: [{ start: start3, key, sep: sep3 }]
                   });
                 } else if (start2.length > 0) {
                   it5.sep = it5.sep.concat(start2, this.sourceToken);
@@ -34568,14 +34568,14 @@ var require_parser = __commonJS({
             case "scalar":
             case "single-quoted-scalar":
             case "double-quoted-scalar": {
-              const fs11 = this.flowScalar(this.type);
+              const fs14 = this.flowScalar(this.type);
               if (atNextItem || it5.value) {
-                map4.items.push({ start: start2, key: fs11, sep: [] });
+                map4.items.push({ start: start2, key: fs14, sep: [] });
                 this.onKeyLine = true;
               } else if (it5.sep) {
-                this.stack.push(fs11);
+                this.stack.push(fs14);
               } else {
-                Object.assign(it5, { key: fs11, sep: [] });
+                Object.assign(it5, { key: fs14, sep: [] });
                 this.onKeyLine = true;
               }
               return;
@@ -34703,13 +34703,13 @@ var require_parser = __commonJS({
             case "scalar":
             case "single-quoted-scalar":
             case "double-quoted-scalar": {
-              const fs11 = this.flowScalar(this.type);
+              const fs14 = this.flowScalar(this.type);
               if (!it5 || it5.value)
-                fc2.items.push({ start: [], key: fs11, sep: [] });
+                fc2.items.push({ start: [], key: fs14, sep: [] });
               else if (it5.sep)
-                this.stack.push(fs11);
+                this.stack.push(fs14);
               else
-                Object.assign(it5, { key: fs11, sep: [] });
+                Object.assign(it5, { key: fs14, sep: [] });
               return;
             }
             case "flow-map-end":
@@ -34733,13 +34733,13 @@ var require_parser = __commonJS({
             const prev = getPrevProps(parent2);
             const start2 = getFirstKeyStartProps(prev);
             fixFlowSeqItems(fc2);
-            const sep2 = fc2.end.splice(1, fc2.end.length);
-            sep2.push(this.sourceToken);
+            const sep3 = fc2.end.splice(1, fc2.end.length);
+            sep3.push(this.sourceToken);
             const map4 = {
               type: "block-map",
               offset: fc2.offset,
               indent: fc2.indent,
-              items: [{ start: start2, key: fc2, sep: sep2 }]
+              items: [{ start: start2, key: fc2, sep: sep3 }]
             };
             this.onKeyLine = true;
             this.stack[this.stack.length - 1] = map4;
@@ -36221,7 +36221,7 @@ is not a problem with esbuild. You need to fix your environment instead.
         let latestResultPromise;
         let provideLatestResult;
         if (isContext)
-          requestCallbacks["on-end"] = (id, request2) => new Promise((resolve5) => {
+          requestCallbacks["on-end"] = (id, request2) => new Promise((resolve7) => {
             buildResponseToResult(request2, (err, result, onEndErrors, onEndWarnings) => {
               const response = {
                 errors: onEndErrors,
@@ -36231,7 +36231,7 @@ is not a problem with esbuild. You need to fix your environment instead.
               latestResultPromise = void 0;
               provideLatestResult = void 0;
               sendResponse(id, response);
-              resolve5();
+              resolve7();
             });
           });
         sendRequest(refs, request, (error62, response) => {
@@ -36248,10 +36248,10 @@ is not a problem with esbuild. You need to fix your environment instead.
           let didDispose = false;
           const result = {
             rebuild: () => {
-              if (!latestResultPromise) latestResultPromise = new Promise((resolve5, reject) => {
+              if (!latestResultPromise) latestResultPromise = new Promise((resolve7, reject) => {
                 let settlePromise;
                 provideLatestResult = (err, result2) => {
-                  if (!settlePromise) settlePromise = () => err ? reject(err) : resolve5(result2);
+                  if (!settlePromise) settlePromise = () => err ? reject(err) : resolve7(result2);
                 };
                 const triggerAnotherBuild = () => {
                   const request2 = {
@@ -36272,7 +36272,7 @@ is not a problem with esbuild. You need to fix your environment instead.
               });
               return latestResultPromise;
             },
-            watch: (options2 = {}) => new Promise((resolve5, reject) => {
+            watch: (options2 = {}) => new Promise((resolve7, reject) => {
               if (!streamIn.hasFS) throw new Error(`Cannot use the "watch" API in this environment`);
               const keys2 = {};
               const delay2 = getFlag(options2, keys2, "delay", mustBeInteger);
@@ -36284,10 +36284,10 @@ is not a problem with esbuild. You need to fix your environment instead.
               if (delay2) request2.delay = delay2;
               sendRequest(refs, request2, (error210) => {
                 if (error210) reject(new Error(error210));
-                else resolve5(void 0);
+                else resolve7(void 0);
               });
             }),
-            serve: (options2 = {}) => new Promise((resolve5, reject) => {
+            serve: (options2 = {}) => new Promise((resolve7, reject) => {
               if (!streamIn.hasFS) throw new Error(`Cannot use the "serve" API in this environment`);
               const keys2 = {};
               const port = getFlag(options2, keys2, "port", mustBeValidPortNumber);
@@ -36325,28 +36325,28 @@ is not a problem with esbuild. You need to fix your environment instead.
                     sendResponse(id, {});
                   };
                 }
-                resolve5(response2);
+                resolve7(response2);
               });
             }),
-            cancel: () => new Promise((resolve5) => {
-              if (didDispose) return resolve5();
+            cancel: () => new Promise((resolve7) => {
+              if (didDispose) return resolve7();
               const request2 = {
                 command: "cancel",
                 key: buildKey
               };
               sendRequest(refs, request2, () => {
-                resolve5();
+                resolve7();
               });
             }),
-            dispose: () => new Promise((resolve5) => {
-              if (didDispose) return resolve5();
+            dispose: () => new Promise((resolve7) => {
+              if (didDispose) return resolve7();
               didDispose = true;
               const request2 = {
                 command: "dispose",
                 key: buildKey
               };
               sendRequest(refs, request2, () => {
-                resolve5();
+                resolve7();
                 scheduleOnDisposeCallbacks();
                 refs.unref();
               });
@@ -36385,7 +36385,7 @@ is not a problem with esbuild. You need to fix your environment instead.
             onLoad: []
           };
           i26++;
-          let resolve5 = (path32, options = {}) => {
+          let resolve7 = (path32, options = {}) => {
             if (!isSetupDone) throw new Error('Cannot call "resolve" before plugin setup has completed');
             if (typeof path32 !== "string") throw new Error(`The path to resolve must be a string`);
             let keys22 = /* @__PURE__ */ Object.create(null);
@@ -36429,7 +36429,7 @@ is not a problem with esbuild. You need to fix your environment instead.
           };
           let promise2 = setup({
             initialOptions,
-            resolve: resolve5,
+            resolve: resolve7,
             onStart(callback) {
               let registeredText = `This error came from the "onStart" callback registered here:`;
               let registeredNote = extractCallerV8(new Error(registeredText), streamIn, "onStart");
@@ -36889,9 +36889,9 @@ ${file2}:${line}:${column}: ERROR: ${pluginText}${e17.text}`;
       }
       return JSON.parse(text5);
     }
-    var fs11 = __require2("fs");
+    var fs14 = __require2("fs");
     var os3 = __require2("os");
-    var path11 = __require2("path");
+    var path14 = __require2("path");
     var ESBUILD_BINARY_PATH = process.env.ESBUILD_BINARY_PATH || ESBUILD_BINARY_PATH;
     var isValidBinaryPath = (x14) => !!x14 && x14 !== "/usr/bin/esbuild";
     var packageDarwin_arm64 = "@esbuild/darwin-arm64";
@@ -36950,19 +36950,19 @@ ${file2}:${line}:${column}: ERROR: ${pluginText}${e17.text}`;
     }
     function pkgForSomeOtherPlatform() {
       const libMainJS = __require2.resolve("esbuild");
-      const nodeModulesDirectory = path11.dirname(path11.dirname(path11.dirname(libMainJS)));
-      if (path11.basename(nodeModulesDirectory) === "node_modules") {
+      const nodeModulesDirectory = path14.dirname(path14.dirname(path14.dirname(libMainJS)));
+      if (path14.basename(nodeModulesDirectory) === "node_modules") {
         for (const unixKey in knownUnixlikePackages) {
           try {
             const pkg = knownUnixlikePackages[unixKey];
-            if (fs11.existsSync(path11.join(nodeModulesDirectory, pkg))) return pkg;
+            if (fs14.existsSync(path14.join(nodeModulesDirectory, pkg))) return pkg;
           } catch {
           }
         }
         for (const windowsKey in knownWindowsPackages) {
           try {
             const pkg = knownWindowsPackages[windowsKey];
-            if (fs11.existsSync(path11.join(nodeModulesDirectory, pkg))) return pkg;
+            if (fs14.existsSync(path14.join(nodeModulesDirectory, pkg))) return pkg;
           } catch {
           }
         }
@@ -36970,12 +36970,12 @@ ${file2}:${line}:${column}: ERROR: ${pluginText}${e17.text}`;
       return null;
     }
     function downloadedBinPath(pkg, subpath) {
-      const esbuildLibDir = path11.dirname(__require2.resolve("esbuild"));
-      return path11.join(esbuildLibDir, `downloaded-${pkg.replace("/", "-")}-${path11.basename(subpath)}`);
+      const esbuildLibDir = path14.dirname(__require2.resolve("esbuild"));
+      return path14.join(esbuildLibDir, `downloaded-${pkg.replace("/", "-")}-${path14.basename(subpath)}`);
     }
     function generateBinPath() {
       if (isValidBinaryPath(ESBUILD_BINARY_PATH)) {
-        if (!fs11.existsSync(ESBUILD_BINARY_PATH)) {
+        if (!fs14.existsSync(ESBUILD_BINARY_PATH)) {
           console.warn(`[esbuild] Ignoring bad configuration: ESBUILD_BINARY_PATH=${ESBUILD_BINARY_PATH}`);
         } else {
           return { binPath: ESBUILD_BINARY_PATH, isWASM: false };
@@ -36987,7 +36987,7 @@ ${file2}:${line}:${column}: ERROR: ${pluginText}${e17.text}`;
         binPath = __require2.resolve(`${pkg}/${subpath}`);
       } catch (e17) {
         binPath = downloadedBinPath(pkg, subpath);
-        if (!fs11.existsSync(binPath)) {
+        if (!fs14.existsSync(binPath)) {
           try {
             __require2.resolve(pkg);
           } catch {
@@ -37061,17 +37061,17 @@ for your current platform.`);
         }
         if (pnpapi) {
           const root4 = pnpapi.getPackageInformation(pnpapi.topLevel).packageLocation;
-          const binTargetPath = path11.join(
+          const binTargetPath = path14.join(
             root4,
             "node_modules",
             ".cache",
             "esbuild",
-            `pnpapi-${pkg.replace("/", "-")}-${"0.28.2"}-${path11.basename(subpath)}`
+            `pnpapi-${pkg.replace("/", "-")}-${"0.28.2"}-${path14.basename(subpath)}`
           );
-          if (!fs11.existsSync(binTargetPath)) {
-            fs11.mkdirSync(path11.dirname(binTargetPath), { recursive: true });
-            fs11.copyFileSync(binPath, binTargetPath);
-            fs11.chmodSync(binTargetPath, 493);
+          if (!fs14.existsSync(binTargetPath)) {
+            fs14.mkdirSync(path14.dirname(binTargetPath), { recursive: true });
+            fs14.copyFileSync(binPath, binTargetPath);
+            fs14.chmodSync(binTargetPath, 493);
           }
           return { binPath: binTargetPath, isWASM };
         }
@@ -37316,46 +37316,46 @@ More information: The file containing the code for esbuild's JavaScript API (${_
         }
       };
       longLivedService = {
-        build: (options) => new Promise((resolve5, reject) => {
+        build: (options) => new Promise((resolve7, reject) => {
           service.buildOrContext({
             callName: "build",
             refs,
             options,
             isTTY: isTTY(),
             defaultWD,
-            callback: (err, res) => err ? reject(err) : resolve5(res)
+            callback: (err, res) => err ? reject(err) : resolve7(res)
           });
         }),
-        context: (options) => new Promise((resolve5, reject) => service.buildOrContext({
+        context: (options) => new Promise((resolve7, reject) => service.buildOrContext({
           callName: "context",
           refs,
           options,
           isTTY: isTTY(),
           defaultWD,
-          callback: (err, res) => err ? reject(err) : resolve5(res)
+          callback: (err, res) => err ? reject(err) : resolve7(res)
         })),
-        transform: (input2, options) => new Promise((resolve5, reject) => service.transform({
+        transform: (input2, options) => new Promise((resolve7, reject) => service.transform({
           callName: "transform",
           refs,
           input: input2,
           options: options || {},
           isTTY: isTTY(),
           fs: fsAsync,
-          callback: (err, res) => err ? reject(err) : resolve5(res)
+          callback: (err, res) => err ? reject(err) : resolve7(res)
         })),
-        formatMessages: (messages, options) => new Promise((resolve5, reject) => service.formatMessages({
+        formatMessages: (messages, options) => new Promise((resolve7, reject) => service.formatMessages({
           callName: "formatMessages",
           refs,
           messages,
           options,
-          callback: (err, res) => err ? reject(err) : resolve5(res)
+          callback: (err, res) => err ? reject(err) : resolve7(res)
         })),
-        analyzeMetafile: (metafile, options) => new Promise((resolve5, reject) => service.analyzeMetafile({
+        analyzeMetafile: (metafile, options) => new Promise((resolve7, reject) => service.analyzeMetafile({
           callName: "analyzeMetafile",
           refs,
           metafile: typeof metafile === "string" ? metafile : JSON.stringify(metafile),
           options,
-          callback: (err, res) => err ? reject(err) : resolve5(res)
+          callback: (err, res) => err ? reject(err) : resolve7(res)
         }))
       };
       return longLivedService;
@@ -37433,13 +37433,13 @@ error: ${text5}`);
         worker.postMessage(msg);
         let status = Atomics.wait(sharedBufferView, 0, 0);
         if (status !== "ok" && status !== "not-equal") throw new Error("Internal error: Atomics.wait() failed: " + status);
-        let { message: { id: id2, resolve: resolve5, reject, properties: properties2 } } = worker_threads2.receiveMessageOnPort(mainPort);
+        let { message: { id: id2, resolve: resolve7, reject, properties: properties2 } } = worker_threads2.receiveMessageOnPort(mainPort);
         if (id !== id2) throw new Error(`Internal error: Expected id ${id} but got id ${id2}`);
         if (reject) {
           applyProperties(reject, properties2);
           throw reject;
         }
-        return resolve5;
+        return resolve7;
       };
       worker.unref();
       return {
@@ -37529,29 +37529,29 @@ var require_utils2 = __commonJS({
     Object.defineProperty(exports2, "__esModule", { value: true });
     exports2.normalizePath = exports2.convertSlashes = exports2.cleanPath = void 0;
     var path_1 = __require2("path");
-    function cleanPath(path11) {
-      let normalized = (0, path_1.normalize)(path11);
+    function cleanPath(path14) {
+      let normalized = (0, path_1.normalize)(path14);
       if (normalized.length > 1 && normalized[normalized.length - 1] === path_1.sep)
         normalized = normalized.substring(0, normalized.length - 1);
       return normalized;
     }
     exports2.cleanPath = cleanPath;
     var SLASHES_REGEX = /[\\/]/g;
-    function convertSlashes(path11, separator) {
-      return path11.replace(SLASHES_REGEX, separator);
+    function convertSlashes(path14, separator) {
+      return path14.replace(SLASHES_REGEX, separator);
     }
     exports2.convertSlashes = convertSlashes;
-    function normalizePath2(path11, options) {
+    function normalizePath2(path14, options) {
       const { resolvePaths, normalizePath: normalizePath3, pathSeparator } = options;
-      const pathNeedsCleaning = process.platform === "win32" && path11.includes("/") || path11.startsWith(".");
+      const pathNeedsCleaning = process.platform === "win32" && path14.includes("/") || path14.startsWith(".");
       if (resolvePaths)
-        path11 = (0, path_1.resolve)(path11);
+        path14 = (0, path_1.resolve)(path14);
       if (normalizePath3 || pathNeedsCleaning)
-        path11 = cleanPath(path11);
-      if (path11 === ".")
+        path14 = cleanPath(path14);
+      if (path14 === ".")
         return "";
-      const needsSeperator = path11[path11.length - 1] !== pathSeparator;
-      return convertSlashes(needsSeperator ? path11 + pathSeparator : path11, pathSeparator);
+      const needsSeperator = path14[path14.length - 1] !== pathSeparator;
+      return convertSlashes(needsSeperator ? path14 + pathSeparator : path14, pathSeparator);
     }
     exports2.normalizePath = normalizePath2;
   }
@@ -37616,9 +37616,9 @@ var require_push_directory = __commonJS({
       paths.push(directoryPath || ".");
     };
     var pushDirectoryFilter = (directoryPath, paths, filters) => {
-      const path11 = directoryPath || ".";
-      if (filters.every((filter3) => filter3(path11, true))) {
-        paths.push(path11);
+      const path14 = directoryPath || ".";
+      if (filters.every((filter3) => filter3(path14, true))) {
+        paths.push(path14);
       }
     };
     var empty2 = () => {
@@ -37720,22 +37720,22 @@ var require_resolve_symlink = __commonJS({
     Object.defineProperty(exports2, "__esModule", { value: true });
     exports2.build = void 0;
     var fs_1 = __importDefault(__require2("fs"));
-    var resolveSymlinksAsync = function(path11, state, callback) {
+    var resolveSymlinksAsync = function(path14, state, callback) {
       const { queue, options: { suppressErrors } } = state;
       queue.enqueue();
-      fs_1.default.stat(path11, (error62, stat5) => {
+      fs_1.default.stat(path14, (error62, stat5) => {
         if (error62) {
           queue.dequeue(suppressErrors ? null : error62, state);
           return;
         }
-        callback(stat5, path11);
+        callback(stat5, path14);
         queue.dequeue(null, state);
       });
     };
-    var resolveSymlinksWithRealPathsAsync = function(path11, state, callback) {
+    var resolveSymlinksWithRealPathsAsync = function(path14, state, callback) {
       const { queue, options: { suppressErrors } } = state;
       queue.enqueue();
-      fs_1.default.realpath(path11, (error62, resolvedPath) => {
+      fs_1.default.realpath(path14, (error62, resolvedPath) => {
         if (error62) {
           queue.dequeue(suppressErrors ? null : error62, state);
           return;
@@ -37746,18 +37746,18 @@ var require_resolve_symlink = __commonJS({
         });
       });
     };
-    var resolveSymlinksSync = function(path11, state, callback) {
+    var resolveSymlinksSync = function(path14, state, callback) {
       try {
-        const stat5 = fs_1.default.statSync(path11);
-        callback(stat5, path11);
+        const stat5 = fs_1.default.statSync(path14);
+        callback(stat5, path14);
       } catch (e17) {
         if (!state.options.suppressErrors)
           throw e17;
       }
     };
-    var resolveSymlinksWithRealPathsSync = function(path11, state, callback) {
+    var resolveSymlinksWithRealPathsSync = function(path14, state, callback) {
       try {
-        const resolvedPath = fs_1.default.realpathSync(path11);
+        const resolvedPath = fs_1.default.realpathSync(path14);
         const stat5 = fs_1.default.lstatSync(resolvedPath);
         callback(stat5, resolvedPath);
       } catch (e17) {
@@ -38025,13 +38025,13 @@ var require_walker = __commonJS({
             const filename = this.joinPath(entry.name, directoryPath);
             this.pushFile(filename, files, this.state.counts, filters);
           } else if (entry.isDirectory()) {
-            let path11 = joinPath.joinDirectoryPath(entry.name, directoryPath, this.state.options.pathSeparator);
-            if (exclude && exclude(entry.name, path11))
+            let path14 = joinPath.joinDirectoryPath(entry.name, directoryPath, this.state.options.pathSeparator);
+            if (exclude && exclude(entry.name, path14))
               continue;
-            this.walkDirectory(this.state, path11, depth - 1, this.walk);
+            this.walkDirectory(this.state, path14, depth - 1, this.walk);
           } else if (entry.isSymbolicLink() && this.resolveSymlink) {
-            let path11 = joinPath.joinPathWithBasePath(entry.name, directoryPath);
-            this.resolveSymlink(path11, this.state, (stat5, resolvedPath) => {
+            let path14 = joinPath.joinPathWithBasePath(entry.name, directoryPath);
+            this.resolveSymlink(path14, this.state, (stat5, resolvedPath) => {
               if (stat5.isDirectory()) {
                 resolvedPath = (0, utils_1.normalizePath)(resolvedPath, this.state.options);
                 if (exclude && exclude(entry.name, resolvedPath))
@@ -38061,11 +38061,11 @@ var require_async = __commonJS({
     exports2.callback = exports2.promise = void 0;
     var walker_1 = require_walker();
     function promise2(root4, options) {
-      return new Promise((resolve5, reject) => {
+      return new Promise((resolve7, reject) => {
         callback(root4, options, (err, output2) => {
           if (err)
             return reject(err);
-          resolve5(output2);
+          resolve7(output2);
         });
       });
     }
@@ -38377,8 +38377,8 @@ var require_utils3 = __commonJS({
       }
       return output2;
     };
-    exports2.basename = (path11, { windows } = {}) => {
-      const segs = path11.split(windows ? /[\\/]/ : "/");
+    exports2.basename = (path14, { windows } = {}) => {
+      const segs = path14.split(windows ? /[\\/]/ : "/");
       const last = segs[segs.length - 1];
       if (last === "") {
         return segs[segs.length - 2];
@@ -40027,7 +40027,7 @@ var require_builder = __commonJS({
           isMatch = globFn(patterns, ...options);
           this.globCache[patterns.join("\0")] = isMatch;
         }
-        this.options.filters.push((path11) => isMatch(path11));
+        this.options.filters.push((path14) => isMatch(path14));
         return this;
       }
     };
@@ -40074,8 +40074,9 @@ var require_dist3 = __commonJS({
 });
 
 // src/mcp/server.ts
-import * as fs10 from "node:fs";
-import * as path10 from "node:path";
+import * as fs13 from "node:fs";
+import * as path13 from "node:path";
+import { fileURLToPath as fileURLToPath3 } from "node:url";
 
 // node_modules/zod/v3/helpers/util.js
 var util;
@@ -40451,8 +40452,8 @@ function getErrorMap() {
 
 // node_modules/zod/v3/helpers/parseUtil.js
 var makeIssue = (params) => {
-  const { data, path: path11, errorMaps, issueData } = params;
-  const fullPath = [...path11, ...issueData.path || []];
+  const { data, path: path14, errorMaps, issueData } = params;
+  const fullPath = [...path14, ...issueData.path || []];
   const fullIssue = {
     ...issueData,
     path: fullPath
@@ -40567,11 +40568,11 @@ var errorUtil;
 
 // node_modules/zod/v3/types.js
 var ParseInputLazyPath = class {
-  constructor(parent2, value, path11, key) {
+  constructor(parent2, value, path14, key) {
     this._cachedPath = [];
     this.parent = parent2;
     this.data = value;
-    this._path = path11;
+    this._path = path14;
     this._key = key;
   }
   get path() {
@@ -44134,11 +44135,11 @@ function normalizeObjectSchema(schema) {
   }
   return void 0;
 }
-function getDotPath(path11) {
-  if (path11.length === 0) {
+function getDotPath(path14) {
+  if (path14.length === 0) {
     return "object root";
   }
-  return path11.reduce((acc, seg, index2) => {
+  return path14.reduce((acc, seg, index2) => {
     if (index2 === 0) {
       return String(seg);
     }
@@ -47595,7 +47596,7 @@ var Protocol = class {
           return;
         }
         const pollInterval = task2.pollInterval ?? this._options?.defaultTaskPollInterval ?? 1e3;
-        await new Promise((resolve5) => setTimeout(resolve5, pollInterval));
+        await new Promise((resolve7) => setTimeout(resolve7, pollInterval));
         options?.signal?.throwIfAborted();
       }
     } catch (error62) {
@@ -47612,7 +47613,7 @@ var Protocol = class {
    */
   request(request, resultSchema, options) {
     const { relatedRequestId, resumptionToken, onresumptiontoken, task, relatedTask } = options ?? {};
-    return new Promise((resolve5, reject) => {
+    return new Promise((resolve7, reject) => {
       const earlyReject = (error62) => {
         reject(error62);
       };
@@ -47690,7 +47691,7 @@ var Protocol = class {
           if (!parseResult.success) {
             reject(parseResult.error);
           } else {
-            resolve5(parseResult.data);
+            resolve7(parseResult.data);
           }
         } catch (error62) {
           reject(error62);
@@ -47952,12 +47953,12 @@ var Protocol = class {
       }
     } catch {
     }
-    return new Promise((resolve5, reject) => {
+    return new Promise((resolve7, reject) => {
       if (signal.aborted) {
         reject(new McpError(ErrorCode.InvalidRequest, "Request cancelled"));
         return;
       }
-      const timeoutId = setTimeout(resolve5, interval);
+      const timeoutId = setTimeout(resolve7, interval);
       signal.addEventListener("abort", () => {
         clearTimeout(timeoutId);
         reject(new McpError(ErrorCode.InvalidRequest, "Request cancelled"));
@@ -49101,7 +49102,7 @@ var McpServer = class {
     let task = createTaskResult.task;
     const pollInterval = task.pollInterval ?? 5e3;
     while (task.status !== "completed" && task.status !== "failed" && task.status !== "cancelled") {
-      await new Promise((resolve5) => setTimeout(resolve5, pollInterval));
+      await new Promise((resolve7) => setTimeout(resolve7, pollInterval));
       const updatedTask = await extra.taskStore.getTask(taskId);
       if (!updatedTask) {
         throw new McpError(ErrorCode.InternalError, `Task ${taskId} not found during polling`);
@@ -49765,12 +49766,12 @@ var StdioServerTransport = class {
     this.onclose?.();
   }
   send(message) {
-    return new Promise((resolve5) => {
+    return new Promise((resolve7) => {
       const json4 = serializeMessage(message);
       if (this._stdout.write(json4)) {
-        resolve5();
+        resolve7();
       } else {
-        this._stdout.once("drain", resolve5);
+        this._stdout.once("drain", resolve7);
       }
     });
   }
@@ -50298,6 +50299,12 @@ Example batch for a made-up app (shape only; a real first batch has every elemen
 - Every box has at least one arrow. Small helpers (a db connection, a logger, utils) are not components: put their files in the code of the component that uses them.
 - Every source file is on the map: in some component's code, or under a data store's "path". Tests, configs and generated files are ignored.
 
+## Diagram-linked explanations and reviews
+- When the user asks how the repo could be improved, for architecture review, or to explain a flow, inspect the code and call set_map_insights with 2-6 concise insights targeting real node ids (or edge ids from get_views). This saves numbered callouts that appear on the open map automatically. Do NOT modify code just to produce review insights.
+- Each insight has { title, detail, target: {type: "node" | "edge", id: "actual-map-id"} }. Ground the detail in source; avoid generic advice and unverified claims.
+- In chat prose, refer to actual map locations with [[node:actual-id|human readable link]] or [[edge:actual-id|human readable link]], rather than only listing text suggestions. The browser's own chat renders these links as clickable map navigation.
+- If discussing architecture changes before code edits, still use propose_change: review insights do not authorize implementation.
+
 ## Workflow
 - First time: read the code, then one update_model call with all ops (set_system, add_person, add_external, add_container, add_component, add_relationship). Fix every error and call again.
 - Then read what update_model returns: fix its warnings with small update ops, and check "map" (the diagram in plain lines) against the code you read.
@@ -50308,8 +50315,8 @@ Example batch for a made-up app (shape only; a real first batch has every elemen
 `;
 
 // src/service.ts
-import * as fs8 from "node:fs";
-import * as path8 from "node:path";
+import * as fs10 from "node:fs";
+import * as path10 from "node:path";
 
 // src/model/coverage.ts
 import * as fs2 from "node:fs";
@@ -50391,17 +50398,115 @@ function readback(m19) {
   return lines2.join("\n");
 }
 
-// src/model/store.ts
-var import_yaml = __toESM(require_dist2(), 1);
+// src/model/source.ts
 import * as fs3 from "node:fs";
 import * as path3 from "node:path";
+var MAX_CODE_BYTES = 2e6;
+function safeSourcePath(root4, file2, kind = "file") {
+  if (!file2 || file2.includes("\0") || path3.isAbsolute(file2) || /^[A-Za-z]:/.test(file2)) return null;
+  try {
+    const base = fs3.realpathSync(root4);
+    const real = fs3.realpathSync(path3.resolve(base, file2));
+    if (real === base || !real.startsWith(base + path3.sep)) return null;
+    const info = fs3.statSync(real);
+    if (kind === "dir") return info.isDirectory() ? real : null;
+    return info.isFile() && info.size <= MAX_CODE_BYTES ? real : null;
+  } catch {
+    return null;
+  }
+}
+function sourceText(root4, file2) {
+  const real = safeSourcePath(root4, file2);
+  if (!real) return null;
+  try {
+    const bytes = fs3.readFileSync(real);
+    if (bytes.includes(0)) return null;
+    const decoder = new TextDecoder("utf-8", { fatal: true });
+    return decoder.decode(bytes);
+  } catch {
+    return null;
+  }
+}
+function cleanLines(text5) {
+  let block2 = false;
+  return text5.split("\n").map((line) => {
+    let out = "", quote = "", escaped = false;
+    for (let i26 = 0; i26 < line.length; i26++) {
+      const c21 = line[i26], n26 = line[i26 + 1];
+      if (block2) {
+        if (c21 === "*" && n26 === "/") {
+          block2 = false;
+          out += "  ";
+          i26++;
+        } else out += " ";
+        continue;
+      }
+      if (quote) {
+        if (!escaped && c21 === quote) quote = "";
+        if (c21 === "\\" && !escaped) escaped = true;
+        else escaped = false;
+        out += " ";
+        continue;
+      }
+      if (c21 === "/" && n26 === "*") {
+        block2 = true;
+        out += "  ";
+        i26++;
+        continue;
+      }
+      if (c21 === "/" && n26 === "/" || c21 === "#") {
+        out += " ".repeat(line.length - i26);
+        break;
+      }
+      if (c21 === '"' || c21 === "'" || c21 === "`") {
+        quote = c21;
+        out += " ";
+        continue;
+      }
+      out += c21;
+    }
+    return out;
+  });
+}
+function findDeclarationLine(text5, symbol2) {
+  if (!/^[A-Za-z_$][\w$]*$/.test(symbol2)) return -1;
+  const name = symbol2.replace(/\$/g, "\\$");
+  const declarations = [
+    new RegExp(`\\b(?:class|function|const|let|var|def|interface|type|enum|struct|trait|fn|func|module|protocol|record|object)\\s+${name}\\b`),
+    new RegExp(`^\\s*(?:(?:export|public|private|protected|static|async|final|override|internal|open|inline|abstract|virtual|fun|func|def)\\s+)*${name}\\s*\\(`),
+    new RegExp(`^\\s*(?:(?:public|private|protected|static|async|final|internal|export|const|readonly|virtual|override)\\s+)*(?:[\\w<>,.?*\\[\\]]+\\s+)+${name}\\s*\\(`),
+    new RegExp(`^\\s*(?:export\\s+)?${name}\\s*[:=]\\s*(?:function\\b|\\(?[\\w,\\s]*\\)?\\s*=>)`)
+  ];
+  return cleanLines(text5).findIndex((line) => declarations.some((decl) => decl.test(line)));
+}
+function declarationEnd(text5, start2) {
+  const lines2 = cleanLines(text5);
+  const lead = lines2[start2]?.match(/^\s*/)?.[0].length ?? 0;
+  let depth = 0, began = false;
+  for (let i26 = start2; i26 < lines2.length; i26++) {
+    for (const ch of lines2[i26]) {
+      if (ch === "{") {
+        depth++;
+        began = true;
+      } else if (ch === "}" && began) depth--;
+    }
+    if (began && depth <= 0) return i26;
+    if (!began && i26 > start2 && lines2[i26].trim() && (lines2[i26].match(/^\s*/)?.[0].length ?? 0) <= lead) return i26 - 1;
+  }
+  return began ? lines2.length - 1 : start2;
+}
+
+// src/model/store.ts
+var import_yaml = __toESM(require_dist2(), 1);
+import * as fs4 from "node:fs";
+import * as path4 from "node:path";
 var DIR = ".vibeblocks";
-var modelFile = (root4) => path3.join(root4, DIR, "model.yaml");
-var proposalFile = (root4) => path3.join(root4, DIR, "proposal.yaml");
+var modelFile = (root4) => path4.join(root4, DIR, "model.yaml");
+var proposalFile = (root4) => path4.join(root4, DIR, "proposal.yaml");
 function loadModel(root4) {
   let text5;
   try {
-    text5 = fs3.readFileSync(modelFile(root4), "utf8");
+    text5 = fs4.readFileSync(modelFile(root4), "utf8");
   } catch {
     return null;
   }
@@ -50414,24 +50519,24 @@ function loadModel(root4) {
   return { raw: raw2, ...validate2(raw2, repoReader(root4)) };
 }
 function saveModel(root4, m19) {
-  fs3.mkdirSync(path3.join(root4, DIR), { recursive: true });
+  fs4.mkdirSync(path4.join(root4, DIR), { recursive: true });
   const header = "# VibeBlocks C4 model. Edited by your agent through VibeBlocks; commit it with the code.\n";
-  fs3.writeFileSync(modelFile(root4), header + import_yaml.default.stringify(m19, { lineWidth: 0 }));
+  fs4.writeFileSync(modelFile(root4), header + import_yaml.default.stringify(m19, { lineWidth: 0 }));
 }
 function loadProposal(root4) {
   try {
-    return import_yaml.default.parse(fs3.readFileSync(proposalFile(root4), "utf8"));
+    return import_yaml.default.parse(fs4.readFileSync(proposalFile(root4), "utf8"));
   } catch {
     return null;
   }
 }
 function saveProposal(root4, p18) {
   if (!p18) {
-    fs3.rmSync(proposalFile(root4), { force: true });
+    fs4.rmSync(proposalFile(root4), { force: true });
     return;
   }
-  fs3.mkdirSync(path3.join(root4, DIR), { recursive: true });
-  fs3.writeFileSync(proposalFile(root4), import_yaml.default.stringify(p18, { lineWidth: 0 }));
+  fs4.mkdirSync(path4.join(root4, DIR), { recursive: true });
+  fs4.writeFileSync(proposalFile(root4), import_yaml.default.stringify(p18, { lineWidth: 0 }));
 }
 
 // node_modules/likec4/dist/chunks/rolldown-runtime.mjs
@@ -80750,7 +80855,7 @@ function normalizeWindowsPath(t20 = ``) {
 }
 var t13 = /^[/\\](?![/\\])|^[/\\]{2}(?!\.)|^[A-Za-z]:[/\\]/;
 var n18 = /.(\.[^./]+|\.)$/;
-var isAbsolute = function(e17) {
+var isAbsolute2 = function(e17) {
   return t13.test(e17);
 };
 var extname2 = function(e17) {
@@ -92563,7 +92668,7 @@ var getContext = (raw2) => ({
 var getCommandPart = (part) => /[^\w./-]/.test(part) ? `'${part.replaceAll("'", "'\\''")}'` : part;
 
 // node_modules/nano-spawn/source/options.js
-import path4 from "node:path";
+import path5 from "node:path";
 import { fileURLToPath } from "node:url";
 import process4 from "node:process";
 var getOptions = ({
@@ -92576,7 +92681,7 @@ var getOptions = ({
   cwd: cwdOption = ".",
   ...options
 }) => {
-  const cwd2 = cwdOption instanceof URL ? fileURLToPath(cwdOption) : path4.resolve(cwdOption);
+  const cwd2 = cwdOption instanceof URL ? fileURLToPath(cwdOption) : path5.resolve(cwdOption);
   const env = envOption ? { ...process4.env, ...envOption } : void 0;
   const input2 = stdio[0]?.string;
   return {
@@ -92588,11 +92693,11 @@ var getOptions = ({
   };
 };
 var addLocalPath = ({ Path = "", PATH = Path, ...env }, cwd2) => {
-  const pathParts = PATH.split(path4.delimiter);
-  const localPaths = getLocalPaths([], path4.resolve(cwd2)).map((localPath) => path4.join(localPath, "node_modules/.bin")).filter((localPath) => !pathParts.includes(localPath));
-  return { ...env, PATH: [...localPaths, PATH].filter(Boolean).join(path4.delimiter) };
+  const pathParts = PATH.split(path5.delimiter);
+  const localPaths = getLocalPaths([], path5.resolve(cwd2)).map((localPath) => path5.join(localPath, "node_modules/.bin")).filter((localPath) => !pathParts.includes(localPath));
+  return { ...env, PATH: [...localPaths, PATH].filter(Boolean).join(path5.delimiter) };
 };
-var getLocalPaths = (localPaths, localPath) => localPaths.at(-1) === localPath ? localPaths : getLocalPaths([...localPaths, localPath], path4.resolve(localPath, ".."));
+var getLocalPaths = (localPaths, localPath) => localPaths.at(-1) === localPath ? localPaths : getLocalPaths([...localPaths, localPath], path5.resolve(localPath, ".."));
 
 // node_modules/nano-spawn/source/spawn.js
 import { spawn } from "node:child_process";
@@ -92600,8 +92705,8 @@ import { once as once3 } from "node:events";
 import process7 from "node:process";
 
 // node_modules/nano-spawn/source/windows.js
-import fs4 from "node:fs/promises";
-import path5 from "node:path";
+import fs5 from "node:fs/promises";
+import path6 from "node:path";
 import process5 from "node:process";
 var applyForceShell = async (file2, commandArguments, options) => await shouldForceShell(file2, options) ? [escapeFile(file2), commandArguments.map((argument) => escapeArgument(argument)), { ...options, shell: true }] : [file2, commandArguments, options];
 var shouldForceShell = async (file2, { shell, cwd: cwd2, env = process5.env }) => process5.platform === "win32" && !shell && !await isExe(file2, cwd2, env);
@@ -92615,13 +92720,13 @@ var memoize2 = (function_) => (...arguments_) => (
   // Use returned assignment to keep code small
   EXE_MEMO[arguments_.join("\0")] ??= function_(...arguments_)
 );
-var access = memoize2(fs4.access);
+var access = memoize2(fs5.access);
 var mIsExe = memoize2(async (file2, cwd2, PATH) => {
-  const parts = PATH.split(path5.delimiter).filter(Boolean).map((part) => part.replace(/^"(.*)"$/, "$1"));
+  const parts = PATH.split(path6.delimiter).filter(Boolean).map((part) => part.replace(/^"(.*)"$/, "$1"));
   try {
     await Promise.any(
       [cwd2, ...parts].flatMap(
-        (part) => exeExtensions.map((extension2) => access(`${path5.resolve(part, file2)}${extension2}`))
+        (part) => exeExtensions.map((extension2) => access(`${path6.resolve(part, file2)}${extension2}`))
       )
     );
   } catch {
@@ -92887,8 +92992,8 @@ import path22 from "path";
 import { pathToFileURL } from "url";
 
 // node_modules/load-tsconfig/dist/index.js
-import path6 from "path";
-import fs5 from "fs";
+import path7 from "path";
+import fs6 from "fs";
 import { createRequire } from "module";
 var singleComment = /* @__PURE__ */ Symbol("singleComment");
 var multiComment = /* @__PURE__ */ Symbol("multiComment");
@@ -92984,29 +93089,29 @@ function jsoncParse(data) {
   }
 }
 var req = true ? createRequire(import.meta.url) : __require;
-var findUp = (name, startDir, stopDir = path6.parse(startDir).root) => {
+var findUp = (name, startDir, stopDir = path7.parse(startDir).root) => {
   let dir = startDir;
   while (dir !== stopDir) {
-    const file2 = path6.join(dir, name);
-    if (fs5.existsSync(file2))
+    const file2 = path7.join(dir, name);
+    if (fs6.existsSync(file2))
       return file2;
     if (!file2.endsWith(".json")) {
       const fileWithExt = file2 + ".json";
-      if (fs5.existsSync(fileWithExt))
+      if (fs6.existsSync(fileWithExt))
         return fileWithExt;
     }
-    dir = path6.dirname(dir);
+    dir = path7.dirname(dir);
   }
   return null;
 };
 var resolveTsConfigFromFile = (cwd2, filename) => {
-  if (path6.isAbsolute(filename))
-    return fs5.existsSync(filename) ? filename : null;
+  if (path7.isAbsolute(filename))
+    return fs6.existsSync(filename) ? filename : null;
   return findUp(filename, cwd2);
 };
 var resolveTsConfigFromExtends = (cwd2, name) => {
-  if (path6.isAbsolute(name))
-    return fs5.existsSync(name) ? name : null;
+  if (path7.isAbsolute(name))
+    return fs6.existsSync(name) ? name : null;
   if (name.startsWith("."))
     return findUp(name, cwd2);
   const id = req.resolve(name, { paths: [cwd2] });
@@ -93014,14 +93119,14 @@ var resolveTsConfigFromExtends = (cwd2, name) => {
 };
 var loadTsConfigInternal = (dir = process.cwd(), name = "tsconfig.json", isExtends = false) => {
   var _a4, _b;
-  dir = path6.resolve(dir);
+  dir = path7.resolve(dir);
   const id = isExtends ? resolveTsConfigFromExtends(dir, name) : resolveTsConfigFromFile(dir, name);
   if (!id)
     return null;
-  const data = jsoncParse(fs5.readFileSync(id, "utf-8"));
-  const configDir = path6.dirname(id);
+  const data = jsoncParse(fs6.readFileSync(id, "utf-8"));
+  const configDir = path7.dirname(id);
   if ((_a4 = data.compilerOptions) == null ? void 0 : _a4.baseUrl) {
-    data.compilerOptions.baseUrl = path6.join(
+    data.compilerOptions.baseUrl = path7.join(
       configDir,
       data.compilerOptions.baseUrl
     );
@@ -93058,13 +93163,13 @@ var loadTsConfigInternal = (dir = process.cwd(), name = "tsconfig.json", isExten
 var loadTsConfig = (dir, name) => loadTsConfigInternal(dir, name);
 
 // node_modules/bundle-require/dist/index.js
-import fs6 from "fs";
-import path7 from "path";
+import fs7 from "fs";
+import path8 from "path";
 import { createRequire as createRequire2 } from "module";
 var getPkgType = () => {
   try {
     const pkg = JSON.parse(
-      fs6.readFileSync(path7.resolve("package.json"), "utf-8")
+      fs7.readFileSync(path8.resolve("package.json"), "utf-8")
     );
     return pkg.type;
   } catch (error62) {
@@ -93073,7 +93178,7 @@ var getPkgType = () => {
 function guessFormat(inputFile) {
   if (!usingDynamicImport)
     return "cjs";
-  const ext = path7.extname(inputFile);
+  const ext = path8.extname(inputFile);
   const type = getPkgType();
   if (ext === ".js") {
     return type === "module" ? "esm" : "cjs";
@@ -93190,7 +93295,7 @@ var injectFileScopePlugin = ({
   };
 };
 function bundleRequire(options) {
-  return new Promise((resolve5, reject) => {
+  return new Promise((resolve7, reject) => {
     var _a4, _b, _c2, _d, _e6;
     if (!JS_EXT_RE.test(options.filepath)) {
       throw new Error(`${options.filepath} is not a valid JS file`);
@@ -93255,7 +93360,7 @@ function bundleRequire(options) {
     const run = async () => {
       if (!(watchMode || options.onRebuild)) {
         const result = await (0, import_esbuild.build)(esbuildOptions);
-        resolve5(await extractResult(result));
+        resolve7(await extractResult(result));
       } else {
         const rebuildCallback = typeof watchMode === "object" && typeof watchMode.onRebuild === "function" ? watchMode.onRebuild : async (error62, result) => {
           var _a22, _b2;
@@ -93274,7 +93379,7 @@ function bundleRequire(options) {
               ctx2.onEnd(async (result) => {
                 if (count++ === 0) {
                   if (result.errors.length === 0)
-                    resolve5(await extractResult(result));
+                    resolve7(await extractResult(result));
                 } else {
                   if (result.errors.length > 0) {
                     return rebuildCallback(
@@ -93404,7 +93509,7 @@ var ReaddirpStream = class extends Readable {
     this._directoryFilter = normalizeFilter(opts.directoryFilter);
     const statMethod = opts.lstat ? lstat : stat2;
     if (wantBigintFsStats) {
-      this._stat = (path11) => statMethod(path11, { bigint: true });
+      this._stat = (path14) => statMethod(path14, { bigint: true });
     } else {
       this._stat = statMethod;
     }
@@ -93432,8 +93537,8 @@ var ReaddirpStream = class extends Readable {
         const par = this.parent;
         const fil = par && par.files;
         if (fil && fil.length > 0) {
-          const { path: path11, depth } = par;
-          const slice = fil.splice(0, batch).map((dirent) => this._formatEntry(dirent, path11));
+          const { path: path14, depth } = par;
+          const slice = fil.splice(0, batch).map((dirent) => this._formatEntry(dirent, path14));
           const awaited = this._isDirent ? slice : await Promise.all(slice);
           for (const entry of awaited) {
             if (!entry)
@@ -93492,19 +93597,19 @@ var ReaddirpStream = class extends Readable {
   //   directoryFilter rejects, doesn't follow symlinked dirs, and fails
   //   wholesale (all entries lost) if anything in the subtree is unreadable,
   //   instead of emitting a 'warn' and continuing.
-  async _exploreDir(path11, depth) {
+  async _exploreDir(path14, depth) {
     let files;
     try {
-      files = await readdir(path11, this._rdOptions);
+      files = await readdir(path14, this._rdOptions);
     } catch (error62) {
       this._onError(error62);
     }
-    return { files, depth, path: path11 };
+    return { files, depth, path: path14 };
   }
   // Synchronous in dirent mode; returns a promise only when stats are needed.
-  _formatEntry(dirent, path11) {
+  _formatEntry(dirent, path14) {
     const basename6 = this._isDirent ? dirent.name : dirent;
-    const fullPath = pjoin(path11, basename6);
+    const fullPath = pjoin(path14, basename6);
     const entry = { path: fullPath.slice(this._relStart), fullPath, basename: basename6 };
     if (this._isDirent) {
       entry.dirent = dirent;
@@ -93915,16 +94020,16 @@ var delFromSet = (main, prop, item) => {
 };
 var isEmptySet = (val) => val instanceof Set ? val.size === 0 : !val;
 var FsWatchInstances = /* @__PURE__ */ new Map();
-function createFsWatchInstance(path11, options, listener, errHandler, emitRaw) {
+function createFsWatchInstance(path14, options, listener, errHandler, emitRaw) {
   const handleEvent = (rawEvent, evPath) => {
-    listener(path11);
-    emitRaw(rawEvent, evPath, { watchedPath: path11 });
-    if (evPath && path11 !== evPath) {
-      fsWatchBroadcast(sp.resolve(path11, evPath), KEY_LISTENERS, sp.join(path11, evPath));
+    listener(path14);
+    emitRaw(rawEvent, evPath, { watchedPath: path14 });
+    if (evPath && path14 !== evPath) {
+      fsWatchBroadcast(sp.resolve(path14, evPath), KEY_LISTENERS, sp.join(path14, evPath));
     }
   };
   try {
-    return fs_watch(path11, {
+    return fs_watch(path14, {
       persistent: options.persistent
     }, handleEvent);
   } catch (error62) {
@@ -93940,12 +94045,12 @@ var fsWatchBroadcast = (fullPath, listenerType, val1, val2, val3) => {
     listener(val1, val2, val3);
   });
 };
-var setFsWatchListener = (path11, fullPath, options, handlers) => {
+var setFsWatchListener = (path14, fullPath, options, handlers) => {
   const { listener, errHandler, rawEmitter } = handlers;
   let cont = FsWatchInstances.get(fullPath);
   let watcher;
   if (!options.persistent) {
-    watcher = createFsWatchInstance(path11, options, listener, errHandler, rawEmitter);
+    watcher = createFsWatchInstance(path14, options, listener, errHandler, rawEmitter);
     if (!watcher)
       return;
     return watcher.close.bind(watcher);
@@ -93956,7 +94061,7 @@ var setFsWatchListener = (path11, fullPath, options, handlers) => {
     addAndConvert(cont, KEY_RAW, rawEmitter);
   } else {
     watcher = createFsWatchInstance(
-      path11,
+      path14,
       options,
       fsWatchBroadcast.bind(null, fullPath, KEY_LISTENERS),
       errHandler,
@@ -93971,7 +94076,7 @@ var setFsWatchListener = (path11, fullPath, options, handlers) => {
         cont.watcherUnusable = true;
       if (isWindows && error62.code === "EPERM") {
         try {
-          const fd = await open2(path11, "r");
+          const fd = await open2(path14, "r");
           await fd.close();
           broadcastErr(error62);
         } catch (err) {
@@ -94002,7 +94107,7 @@ var setFsWatchListener = (path11, fullPath, options, handlers) => {
   };
 };
 var FsWatchFileInstances = /* @__PURE__ */ new Map();
-var setFsWatchFileListener = (path11, fullPath, options, handlers) => {
+var setFsWatchFileListener = (path14, fullPath, options, handlers) => {
   const { listener, rawEmitter } = handlers;
   let cont = FsWatchFileInstances.get(fullPath);
   const copts = cont && cont.options;
@@ -94024,7 +94129,7 @@ var setFsWatchFileListener = (path11, fullPath, options, handlers) => {
         });
         const currmtime = curr.mtimeMs;
         if (curr.size !== prev.size || currmtime > prev.mtimeMs || currmtime === 0) {
-          foreach2(cont.listeners, (listener2) => listener2(path11, curr));
+          foreach2(cont.listeners, (listener2) => listener2(path14, curr));
         }
       })
     };
@@ -94054,13 +94159,13 @@ var NodeFsHandler = class {
    * @param listener on fs change
    * @returns closer for the watcher instance
    */
-  _watchWithNodeFs(path11, listener) {
+  _watchWithNodeFs(path14, listener) {
     const opts = this.fsw.options;
-    const directory = sp.dirname(path11);
-    const basename6 = sp.basename(path11);
+    const directory = sp.dirname(path14);
+    const basename6 = sp.basename(path14);
     const parent2 = this.fsw._getWatchedDir(directory);
     parent2.add(basename6);
-    const absolutePath = sp.resolve(path11);
+    const absolutePath = sp.resolve(path14);
     const options = {
       persistent: opts.persistent
     };
@@ -94070,12 +94175,12 @@ var NodeFsHandler = class {
     if (opts.usePolling) {
       const enableBin = opts.interval !== opts.binaryInterval;
       options.interval = enableBin && isBinaryPath(basename6) ? opts.binaryInterval : opts.interval;
-      closer = setFsWatchFileListener(path11, absolutePath, options, {
+      closer = setFsWatchFileListener(path14, absolutePath, options, {
         listener,
         rawEmitter: this.fsw._emitRaw
       });
     } else {
-      closer = setFsWatchListener(path11, absolutePath, options, {
+      closer = setFsWatchListener(path14, absolutePath, options, {
         listener,
         errHandler: this._boundHandleError,
         rawEmitter: this.fsw._emitRaw
@@ -94091,13 +94196,13 @@ var NodeFsHandler = class {
     if (this.fsw.closed) {
       return;
     }
-    const dirname5 = sp.dirname(file2);
+    const dirname7 = sp.dirname(file2);
     const basename6 = sp.basename(file2);
-    const parent2 = this.fsw._getWatchedDir(dirname5);
+    const parent2 = this.fsw._getWatchedDir(dirname7);
     let prevStats = stats;
     if (parent2.has(basename6))
       return;
-    const listener = async (path11, newStats) => {
+    const listener = async (path14, newStats) => {
       if (!this.fsw._throttle(THROTTLE_MODE_WATCH, file2, 5))
         return;
       if (!newStats || newStats.mtimeMs === 0) {
@@ -94111,16 +94216,16 @@ var NodeFsHandler = class {
             this.fsw._emit(EV.CHANGE, file2, newStats2);
           }
           if ((isMacos || isLinux || isFreeBSD) && prevStats.ino !== newStats2.ino) {
-            this.fsw._closeFile(path11);
+            this.fsw._closeFile(path14);
             prevStats = newStats2;
             const closer2 = this._watchWithNodeFs(file2, listener);
             if (closer2)
-              this.fsw._addPathCloser(path11, closer2);
+              this.fsw._addPathCloser(path14, closer2);
           } else {
             prevStats = newStats2;
           }
         } catch (error62) {
-          this.fsw._remove(dirname5, basename6);
+          this.fsw._remove(dirname7, basename6);
         }
       } else if (parent2.has(basename6)) {
         const at4 = newStats.atimeMs;
@@ -94147,7 +94252,7 @@ var NodeFsHandler = class {
    * @param item basename of this item
    * @returns true if no more processing is needed for this entry.
    */
-  async _handleSymlink(entry, directory, path11, item) {
+  async _handleSymlink(entry, directory, path14, item) {
     if (this.fsw.closed) {
       return;
     }
@@ -94157,7 +94262,7 @@ var NodeFsHandler = class {
       this.fsw._incrReadyCount();
       let linkPath;
       try {
-        linkPath = await fsrealpath(path11);
+        linkPath = await fsrealpath(path14);
       } catch (e17) {
         this.fsw._emitReady();
         return true;
@@ -94167,12 +94272,12 @@ var NodeFsHandler = class {
       if (dir.has(item)) {
         if (this.fsw._symlinkPaths.get(full) !== linkPath) {
           this.fsw._symlinkPaths.set(full, linkPath);
-          this.fsw._emit(EV.CHANGE, path11, entry.stats);
+          this.fsw._emit(EV.CHANGE, path14, entry.stats);
         }
       } else {
         dir.add(item);
         this.fsw._symlinkPaths.set(full, linkPath);
-        this.fsw._emit(EV.ADD, path11, entry.stats);
+        this.fsw._emit(EV.ADD, path14, entry.stats);
       }
       this.fsw._emitReady();
       return true;
@@ -94202,9 +94307,9 @@ var NodeFsHandler = class {
         return;
       }
       const item = entry.path;
-      let path11 = sp.join(directory, item);
+      let path14 = sp.join(directory, item);
       current2.add(item);
-      if (entry.stats.isSymbolicLink() && await this._handleSymlink(entry, directory, path11, item)) {
+      if (entry.stats.isSymbolicLink() && await this._handleSymlink(entry, directory, path14, item)) {
         return;
       }
       if (this.fsw.closed) {
@@ -94213,11 +94318,11 @@ var NodeFsHandler = class {
       }
       if (item === target || !target && !previous2.has(item)) {
         this.fsw._incrReadyCount();
-        path11 = sp.join(dir, sp.relative(dir, path11));
-        this._addToNodeFs(path11, initialAdd, wh, depth + 1);
+        path14 = sp.join(dir, sp.relative(dir, path14));
+        this._addToNodeFs(path14, initialAdd, wh, depth + 1);
       }
     }).on(EV.ERROR, this._boundHandleError);
-    return new Promise((resolve5, reject) => {
+    return new Promise((resolve7, reject) => {
       if (!stream2)
         return reject();
       stream2.once(STR_END, () => {
@@ -94226,7 +94331,7 @@ var NodeFsHandler = class {
           return;
         }
         const wasThrottled = throttler ? throttler.clear() : false;
-        resolve5(void 0);
+        resolve7(void 0);
         previous2.getChildren().filter((item) => {
           return item !== directory && !current2.has(item);
         }).forEach((item) => {
@@ -94283,13 +94388,13 @@ var NodeFsHandler = class {
    * @param depth Child path actually targeted for watch
    * @param target Child path actually targeted for watch
    */
-  async _addToNodeFs(path11, initialAdd, priorWh, depth, target) {
+  async _addToNodeFs(path14, initialAdd, priorWh, depth, target) {
     const ready = this.fsw._emitReady;
-    if (this.fsw._isIgnored(path11) || this.fsw.closed) {
+    if (this.fsw._isIgnored(path14) || this.fsw.closed) {
       ready();
       return false;
     }
-    const wh = this.fsw._getWatchHelpers(path11);
+    const wh = this.fsw._getWatchHelpers(path14);
     if (priorWh) {
       wh.filterPath = (entry) => priorWh.filterPath(entry);
       wh.filterDir = (entry) => priorWh.filterDir(entry);
@@ -94305,8 +94410,8 @@ var NodeFsHandler = class {
       const follow = this.fsw.options.followSymlinks;
       let closer;
       if (stats.isDirectory()) {
-        const absPath = sp.resolve(path11);
-        const targetPath = follow ? await fsrealpath(path11) : path11;
+        const absPath = sp.resolve(path14);
+        const targetPath = follow ? await fsrealpath(path14) : path14;
         if (this.fsw.closed)
           return;
         closer = await this._handleDir(wh.watchPath, stats, initialAdd, depth, target, wh, targetPath);
@@ -94316,29 +94421,29 @@ var NodeFsHandler = class {
           this.fsw._symlinkPaths.set(absPath, targetPath);
         }
       } else if (stats.isSymbolicLink()) {
-        const targetPath = follow ? await fsrealpath(path11) : path11;
+        const targetPath = follow ? await fsrealpath(path14) : path14;
         if (this.fsw.closed)
           return;
         const parent2 = sp.dirname(wh.watchPath);
         this.fsw._getWatchedDir(parent2).add(wh.watchPath);
         this.fsw._emit(EV.ADD, wh.watchPath, stats);
-        closer = await this._handleDir(parent2, stats, initialAdd, depth, path11, wh, targetPath);
+        closer = await this._handleDir(parent2, stats, initialAdd, depth, path14, wh, targetPath);
         if (this.fsw.closed)
           return;
         if (targetPath !== void 0) {
-          this.fsw._symlinkPaths.set(sp.resolve(path11), targetPath);
+          this.fsw._symlinkPaths.set(sp.resolve(path14), targetPath);
         }
       } else {
         closer = this._handleFile(wh.watchPath, stats, initialAdd);
       }
       ready();
       if (closer)
-        this.fsw._addPathCloser(path11, closer);
+        this.fsw._addPathCloser(path14, closer);
       return false;
     } catch (error62) {
       if (this.fsw._handleError(error62)) {
         ready();
-        return path11;
+        return path14;
       }
     }
   }
@@ -94381,24 +94486,24 @@ function createPattern(matcher) {
   }
   return () => false;
 }
-function normalizePath(path11) {
-  if (typeof path11 !== "string")
+function normalizePath(path14) {
+  if (typeof path14 !== "string")
     throw new Error("string expected");
-  path11 = sp2.normalize(path11);
-  path11 = path11.replace(/\\/g, "/");
+  path14 = sp2.normalize(path14);
+  path14 = path14.replace(/\\/g, "/");
   let prepend = false;
-  if (path11.startsWith("//"))
+  if (path14.startsWith("//"))
     prepend = true;
-  path11 = path11.replace(DOUBLE_SLASH_RE, "/");
+  path14 = path14.replace(DOUBLE_SLASH_RE, "/");
   if (prepend)
-    path11 = "/" + path11;
-  return path11;
+    path14 = "/" + path14;
+  return path14;
 }
 function matchPatterns(patterns, testString, stats) {
-  const path11 = normalizePath(testString);
+  const path14 = normalizePath(testString);
   for (let index2 = 0; index2 < patterns.length; index2++) {
     const pattern = patterns[index2];
-    if (pattern(path11, stats)) {
+    if (pattern(path14, stats)) {
       return true;
     }
   }
@@ -94436,19 +94541,19 @@ var toUnix = (string4) => {
   }
   return str;
 };
-var normalizePathToUnix = (path11) => toUnix(sp2.normalize(toUnix(path11)));
-var normalizeIgnored = (cwd2 = "") => (path11) => {
-  if (typeof path11 === "string") {
-    return normalizePathToUnix(sp2.isAbsolute(path11) ? path11 : sp2.join(cwd2, path11));
+var normalizePathToUnix = (path14) => toUnix(sp2.normalize(toUnix(path14)));
+var normalizeIgnored = (cwd2 = "") => (path14) => {
+  if (typeof path14 === "string") {
+    return normalizePathToUnix(sp2.isAbsolute(path14) ? path14 : sp2.join(cwd2, path14));
   } else {
-    return path11;
+    return path14;
   }
 };
-var getAbsolutePath = (path11, cwd2) => {
-  if (sp2.isAbsolute(path11)) {
-    return path11;
+var getAbsolutePath = (path14, cwd2) => {
+  if (sp2.isAbsolute(path14)) {
+    return path14;
   }
-  return sp2.join(cwd2, path11);
+  return sp2.join(cwd2, path14);
 };
 var EMPTY_SET = Object.freeze(/* @__PURE__ */ new Set());
 var DirEntry = class {
@@ -94513,10 +94618,10 @@ var WatchHelper = class {
   dirParts;
   followSymlinks;
   statMethod;
-  constructor(path11, follow, fsw) {
+  constructor(path14, follow, fsw) {
     this.fsw = fsw;
-    const watchPath = path11;
-    this.path = path11 = path11.replace(REPLACER_RE, "");
+    const watchPath = path14;
+    this.path = path14 = path14.replace(REPLACER_RE, "");
     this.watchPath = watchPath;
     this.fullWatchPath = sp2.resolve(watchPath);
     this.dirParts = [];
@@ -94656,20 +94761,20 @@ var FSWatcher = class extends EventEmitter2 {
     this._closePromise = void 0;
     let paths = unifyPaths(paths_);
     if (cwd2) {
-      paths = paths.map((path11) => {
-        const absPath = getAbsolutePath(path11, cwd2);
+      paths = paths.map((path14) => {
+        const absPath = getAbsolutePath(path14, cwd2);
         return absPath;
       });
     }
-    paths.forEach((path11) => {
-      this._removeIgnoredPath(path11);
+    paths.forEach((path14) => {
+      this._removeIgnoredPath(path14);
     });
     this._userIgnored = void 0;
     if (!this._readyCount)
       this._readyCount = 0;
     this._readyCount += paths.length;
-    Promise.all(paths.map(async (path11) => {
-      const res = await this._nodeFsHandler._addToNodeFs(path11, !_internal, void 0, 0, _origAdd);
+    Promise.all(paths.map(async (path14) => {
+      const res = await this._nodeFsHandler._addToNodeFs(path14, !_internal, void 0, 0, _origAdd);
       if (res)
         this._emitReady();
       return res;
@@ -94691,17 +94796,17 @@ var FSWatcher = class extends EventEmitter2 {
       return this;
     const paths = unifyPaths(paths_);
     const { cwd: cwd2 } = this.options;
-    paths.forEach((path11) => {
-      if (!sp2.isAbsolute(path11) && !this._closers.has(path11)) {
+    paths.forEach((path14) => {
+      if (!sp2.isAbsolute(path14) && !this._closers.has(path14)) {
         if (cwd2)
-          path11 = sp2.join(cwd2, path11);
-        path11 = sp2.resolve(path11);
+          path14 = sp2.join(cwd2, path14);
+        path14 = sp2.resolve(path14);
       }
-      this._closePath(path11);
-      this._addIgnoredPath(path11);
-      if (this._watched.has(path11)) {
+      this._closePath(path14);
+      this._addIgnoredPath(path14);
+      if (this._watched.has(path14)) {
         this._addIgnoredPath({
-          path: path11,
+          path: path14,
           recursive: true
         });
       }
@@ -94765,38 +94870,38 @@ var FSWatcher = class extends EventEmitter2 {
    * @param stats arguments to be passed with event
    * @returns the error if defined, otherwise the value of the FSWatcher instance's `closed` flag
    */
-  async _emit(event, path11, stats) {
+  async _emit(event, path14, stats) {
     if (this.closed)
       return;
     const opts = this.options;
     if (isWindows)
-      path11 = sp2.normalize(path11);
+      path14 = sp2.normalize(path14);
     if (opts.cwd)
-      path11 = sp2.relative(opts.cwd, path11);
-    const args = [path11];
+      path14 = sp2.relative(opts.cwd, path14);
+    const args = [path14];
     if (stats != null)
       args.push(stats);
     const awf = opts.awaitWriteFinish;
     let pw;
-    if (awf && (pw = this._pendingWrites.get(path11))) {
+    if (awf && (pw = this._pendingWrites.get(path14))) {
       pw.lastChange = /* @__PURE__ */ new Date();
       return this;
     }
     if (opts.atomic) {
       if (event === EVENTS.UNLINK) {
-        this._pendingUnlinks.set(path11, [event, ...args]);
+        this._pendingUnlinks.set(path14, [event, ...args]);
         setTimeout(() => {
-          this._pendingUnlinks.forEach((entry, path12) => {
+          this._pendingUnlinks.forEach((entry, path15) => {
             this.emit(...entry);
             this.emit(EVENTS.ALL, ...entry);
-            this._pendingUnlinks.delete(path12);
+            this._pendingUnlinks.delete(path15);
           });
         }, typeof opts.atomic === "number" ? opts.atomic : 100);
         return this;
       }
-      if (event === EVENTS.ADD && this._pendingUnlinks.has(path11)) {
+      if (event === EVENTS.ADD && this._pendingUnlinks.has(path14)) {
         event = EVENTS.CHANGE;
-        this._pendingUnlinks.delete(path11);
+        this._pendingUnlinks.delete(path14);
       }
     }
     if (awf && (event === EVENTS.ADD || event === EVENTS.CHANGE) && this._readyEmitted) {
@@ -94814,16 +94919,16 @@ var FSWatcher = class extends EventEmitter2 {
           this.emitWithAll(event, args);
         }
       };
-      this._awaitWriteFinish(path11, awf.stabilityThreshold, event, awfEmit);
+      this._awaitWriteFinish(path14, awf.stabilityThreshold, event, awfEmit);
       return this;
     }
     if (event === EVENTS.CHANGE) {
-      const isThrottled = !this._throttle(EVENTS.CHANGE, path11, 50);
+      const isThrottled = !this._throttle(EVENTS.CHANGE, path14, 50);
       if (isThrottled)
         return this;
     }
     if (opts.alwaysStat && stats === void 0 && (event === EVENTS.ADD || event === EVENTS.ADD_DIR || event === EVENTS.CHANGE)) {
-      const fullPath = opts.cwd ? sp2.join(opts.cwd, path11) : path11;
+      const fullPath = opts.cwd ? sp2.join(opts.cwd, path14) : path14;
       let stats2;
       try {
         stats2 = await stat4(fullPath);
@@ -94854,23 +94959,23 @@ var FSWatcher = class extends EventEmitter2 {
    * @param timeout duration of time to suppress duplicate actions
    * @returns tracking object or false if action should be suppressed
    */
-  _throttle(actionType, path11, timeout) {
+  _throttle(actionType, path14, timeout) {
     if (!this._throttled.has(actionType)) {
       this._throttled.set(actionType, /* @__PURE__ */ new Map());
     }
     const action = this._throttled.get(actionType);
     if (!action)
       throw new Error("invalid throttle");
-    const actionPath = action.get(path11);
+    const actionPath = action.get(path14);
     if (actionPath) {
       actionPath.count++;
       return false;
     }
     let timeoutObject;
     const clear = () => {
-      const item = action.get(path11);
+      const item = action.get(path14);
       const count = item ? item.count : 0;
-      action.delete(path11);
+      action.delete(path14);
       clearTimeout(timeoutObject);
       if (item)
         clearTimeout(item.timeoutObject);
@@ -94878,7 +94983,7 @@ var FSWatcher = class extends EventEmitter2 {
     };
     timeoutObject = setTimeout(clear, timeout);
     const thr = { timeoutObject, clear, count: 0 };
-    action.set(path11, thr);
+    action.set(path14, thr);
     return thr;
   }
   _incrReadyCount() {
@@ -94892,44 +94997,44 @@ var FSWatcher = class extends EventEmitter2 {
    * @param event
    * @param awfEmit Callback to be called when ready for event to be emitted.
    */
-  _awaitWriteFinish(path11, threshold, event, awfEmit) {
+  _awaitWriteFinish(path14, threshold, event, awfEmit) {
     const awf = this.options.awaitWriteFinish;
     if (typeof awf !== "object")
       return;
     const pollInterval = awf.pollInterval;
     let timeoutHandler;
-    let fullPath = path11;
-    if (this.options.cwd && !sp2.isAbsolute(path11)) {
-      fullPath = sp2.join(this.options.cwd, path11);
+    let fullPath = path14;
+    if (this.options.cwd && !sp2.isAbsolute(path14)) {
+      fullPath = sp2.join(this.options.cwd, path14);
     }
     const now = /* @__PURE__ */ new Date();
     const writes = this._pendingWrites;
     function awaitWriteFinishFn(prevStat) {
       statcb(fullPath, (err, curStat) => {
-        if (err || !writes.has(path11)) {
+        if (err || !writes.has(path14)) {
           if (err && err.code !== "ENOENT")
             awfEmit(err);
           return;
         }
         const now2 = Number(/* @__PURE__ */ new Date());
         if (prevStat && curStat.size !== prevStat.size) {
-          writes.get(path11).lastChange = now2;
+          writes.get(path14).lastChange = now2;
         }
-        const pw = writes.get(path11);
+        const pw = writes.get(path14);
         const df = now2 - pw.lastChange;
         if (df >= threshold) {
-          writes.delete(path11);
+          writes.delete(path14);
           awfEmit(void 0, curStat);
         } else {
           timeoutHandler = setTimeout(awaitWriteFinishFn, pollInterval, curStat);
         }
       });
     }
-    if (!writes.has(path11)) {
-      writes.set(path11, {
+    if (!writes.has(path14)) {
+      writes.set(path14, {
         lastChange: now,
         cancelWait: () => {
-          writes.delete(path11);
+          writes.delete(path14);
           clearTimeout(timeoutHandler);
           return event;
         }
@@ -94940,8 +95045,8 @@ var FSWatcher = class extends EventEmitter2 {
   /**
    * Determines whether user has asked to ignore this path.
    */
-  _isIgnored(path11, stats) {
-    if (this.options.atomic && DOT_RE.test(path11))
+  _isIgnored(path14, stats) {
+    if (this.options.atomic && DOT_RE.test(path14))
       return true;
     if (!this._userIgnored) {
       const { cwd: cwd2 } = this.options;
@@ -94951,17 +95056,17 @@ var FSWatcher = class extends EventEmitter2 {
       const list2 = [...ignoredPaths.map(normalizeIgnored(cwd2)), ...ignored];
       this._userIgnored = anymatch(list2, void 0);
     }
-    return this._userIgnored(path11, stats);
+    return this._userIgnored(path14, stats);
   }
-  _isntIgnored(path11, stat5) {
-    return !this._isIgnored(path11, stat5);
+  _isntIgnored(path14, stat5) {
+    return !this._isIgnored(path14, stat5);
   }
   /**
    * Provides a set of common helpers and properties relating to symlink handling.
    * @param path file or directory pattern being watched
    */
-  _getWatchHelpers(path11) {
-    return new WatchHelper(path11, this.options.followSymlinks, this);
+  _getWatchHelpers(path14) {
+    return new WatchHelper(path14, this.options.followSymlinks, this);
   }
   // Directory helpers
   // -----------------
@@ -94993,63 +95098,63 @@ var FSWatcher = class extends EventEmitter2 {
    * @param item      base path of item/directory
    */
   _remove(directory, item, isDirectory) {
-    const path11 = sp2.join(directory, item);
-    const fullPath = sp2.resolve(path11);
-    isDirectory = isDirectory != null ? isDirectory : this._watched.has(path11) || this._watched.has(fullPath);
-    if (!this._throttle("remove", path11, 100))
+    const path14 = sp2.join(directory, item);
+    const fullPath = sp2.resolve(path14);
+    isDirectory = isDirectory != null ? isDirectory : this._watched.has(path14) || this._watched.has(fullPath);
+    if (!this._throttle("remove", path14, 100))
       return;
     if (!isDirectory && this._watched.size === 1) {
       this.add(directory, item, true);
     }
-    const wp = this._getWatchedDir(path11);
+    const wp = this._getWatchedDir(path14);
     const nestedDirectoryChildren = wp.getChildren();
-    nestedDirectoryChildren.forEach((nested) => this._remove(path11, nested));
+    nestedDirectoryChildren.forEach((nested) => this._remove(path14, nested));
     const parent2 = this._getWatchedDir(directory);
     const wasTracked = parent2.has(item);
     parent2.remove(item);
     if (this._symlinkPaths.has(fullPath)) {
       this._symlinkPaths.delete(fullPath);
     }
-    let relPath = path11;
+    let relPath = path14;
     if (this.options.cwd)
-      relPath = sp2.relative(this.options.cwd, path11);
+      relPath = sp2.relative(this.options.cwd, path14);
     if (this.options.awaitWriteFinish && this._pendingWrites.has(relPath)) {
       const event = this._pendingWrites.get(relPath).cancelWait();
       if (event === EVENTS.ADD)
         return;
     }
-    this._watched.delete(path11);
+    this._watched.delete(path14);
     this._watched.delete(fullPath);
     const eventName = isDirectory ? EVENTS.UNLINK_DIR : EVENTS.UNLINK;
-    if (wasTracked && !this._isIgnored(path11))
-      this._emit(eventName, path11);
-    this._closePath(path11);
+    if (wasTracked && !this._isIgnored(path14))
+      this._emit(eventName, path14);
+    this._closePath(path14);
   }
   /**
    * Closes all watchers for a path
    */
-  _closePath(path11) {
-    this._closeFile(path11);
-    const dir = sp2.dirname(path11);
-    this._getWatchedDir(dir).remove(sp2.basename(path11));
+  _closePath(path14) {
+    this._closeFile(path14);
+    const dir = sp2.dirname(path14);
+    this._getWatchedDir(dir).remove(sp2.basename(path14));
   }
   /**
    * Closes only file-specific watchers
    */
-  _closeFile(path11) {
-    const closers = this._closers.get(path11);
+  _closeFile(path14) {
+    const closers = this._closers.get(path14);
     if (!closers)
       return;
     closers.forEach((closer) => closer());
-    this._closers.delete(path11);
+    this._closers.delete(path14);
   }
-  _addPathCloser(path11, closer) {
+  _addPathCloser(path14, closer) {
     if (!closer)
       return;
-    let list2 = this._closers.get(path11);
+    let list2 = this._closers.get(path14);
     if (!list2) {
       list2 = [];
-      this._closers.set(path11, list2);
+      this._closers.set(path14, list2);
     }
     list2.push(closer);
   }
@@ -96868,7 +96973,7 @@ var ds = { $type: `PaddingSizeProperty`, key: `key`, value: `value` };
 function isPaddingSizeProperty(e17) {
   return J12.isInstance(e17, ds.$type);
 }
-var fs7 = { $type: `Referenceable` };
+var fs8 = { $type: `Referenceable` };
 var ps = { $type: `Relation`, body: `body`, description: `description`, dotKind: `dotKind`, isBidirectional: `isBidirectional`, kind: `kind`, source: `source`, tags: `tags`, target: `target`, technology: `technology`, title: `title` };
 function isRelation(e17) {
   return J12.isInstance(e17, ps.$type);
@@ -97177,7 +97282,7 @@ function isWildcardExpression(e17) {
   return J12.isInstance(e17, Ic.$type);
 }
 var LikeC4AstReflection = class extends AbstractAstReflection {
-  types = { AbstractStep: { name: pa.$type, properties: { custom: { name: pa.custom, optional: true }, dotKind: { name: pa.dotKind, optional: true }, kind: { name: pa.kind, referenceType: Cs.$type, optional: true }, target: { name: pa.target }, title: { name: pa.title, optional: true } }, superTypes: [] }, AltSteps: { name: ma.$type, properties: { branches: { name: ma.branches, defaultValue: [] }, title: { name: ma.title, optional: true } }, superTypes: [Ws.$type] }, AnyProperty: { name: ha.$type, properties: {}, superTypes: [] }, ArrowProperty: { name: ga.$type, properties: { key: { name: ga.key }, value: { name: ga.value } }, superTypes: [ws.$type] }, BorderProperty: { name: _a3.$type, properties: { key: { name: _a3.key }, value: { name: _a3.value } }, superTypes: [q12.$type] }, CatchBlock: { name: va.$type, properties: { catch: { name: va.catch }, title: { name: va.title, optional: true }, try: { name: va.try } }, superTypes: [ec.$type] }, ColorLiteral: { name: ya.$type, properties: {}, superTypes: [] }, ColorProperty: { name: ba.$type, properties: { customColor: { name: ba.customColor, referenceType: xa.$type, optional: true }, key: { name: ba.key }, themeColor: { name: ba.themeColor, optional: true } }, superTypes: [ws.$type, q12.$type] }, CustomColor: { name: xa.$type, properties: { name: { name: xa.name } }, superTypes: [] }, CustomElementProperties: { name: Sa.$type, properties: { props: { name: Sa.props, defaultValue: [], optional: true } }, superTypes: [] }, CustomRelationProperties: { name: Ca.$type, properties: { props: { name: Ca.props, defaultValue: [], optional: true } }, superTypes: [] }, DeployedInstance: { name: wa.$type, properties: { body: { name: wa.body, optional: true }, name: { name: wa.name, optional: true }, summary: { name: wa.summary, optional: true }, target: { name: wa.target }, title: { name: wa.title, optional: true } }, superTypes: [Ea.$type, fs7.$type] }, DeployedInstanceBody: { name: Ta.$type, properties: { elements: { name: Ta.elements, defaultValue: [], optional: true }, props: { name: Ta.props, defaultValue: [], optional: true }, tags: { name: Ta.tags, optional: true } }, superTypes: [] }, DeploymentElement: { name: Ea.$type, properties: {}, superTypes: [] }, DeploymentNode: { name: Da.$type, properties: { body: { name: Da.body, optional: true }, kind: { name: Da.kind, referenceType: ka.$type }, name: { name: Da.name }, summary: { name: Da.summary, optional: true }, title: { name: Da.title, optional: true } }, superTypes: [Ea.$type, fs7.$type] }, DeploymentNodeBody: { name: Oa.$type, properties: { elements: { name: Oa.elements, defaultValue: [], optional: true }, props: { name: Oa.props, defaultValue: [], optional: true }, tags: { name: Oa.tags, optional: true } }, superTypes: [] }, DeploymentNodeKind: { name: ka.$type, properties: { name: { name: ka.name } }, superTypes: [Aa.$type] }, DeploymentNodeOrElementKind: { name: Aa.$type, properties: {}, superTypes: [] }, DeploymentRelation: { name: ja.$type, properties: { body: { name: ja.body, optional: true }, description: { name: ja.description, optional: true }, dotKind: { name: ja.dotKind, optional: true }, isBidirectional: { name: ja.isBidirectional, defaultValue: false, optional: true }, kind: { name: ja.kind, referenceType: Cs.$type, optional: true }, source: { name: ja.source, optional: true }, tags: { name: ja.tags, optional: true }, target: { name: ja.target }, technology: { name: ja.technology, optional: true }, title: { name: ja.title, optional: true } }, superTypes: [] }, DeploymentRelationBody: { name: Ma.$type, properties: { props: { name: Ma.props, defaultValue: [], optional: true }, tags: { name: Ma.tags, optional: true } }, superTypes: [] }, DeploymentView: { name: Na.$type, properties: { body: { name: Na.body, optional: true }, name: { name: Na.name } }, superTypes: [Go.$type] }, DeploymentViewBody: { name: Pa.$type, properties: { props: { name: Pa.props, defaultValue: [], optional: true }, rules: { name: Pa.rules, defaultValue: [], optional: true }, tags: { name: Pa.tags, optional: true } }, superTypes: [] }, DeploymentViewRule: { name: Fa.$type, properties: {}, superTypes: [] }, DeploymentViewRulePredicate: { name: Ia.$type, properties: { expr: { name: Ia.expr }, isInclude: { name: Ia.isInclude, defaultValue: false, optional: true } }, superTypes: [Fa.$type] }, DeploymentViewRuleStyle: { name: La.$type, properties: { props: { name: La.props, defaultValue: [], optional: true }, targets: { name: La.targets } }, superTypes: [Fa.$type] }, DirectedRelationExpr: { name: Ra.$type, properties: { source: { name: Ra.source }, target: { name: Ra.target } }, superTypes: [hs.$type] }, DynamicView: { name: za.$type, properties: { body: { name: za.body, optional: true }, name: { name: za.name } }, superTypes: [Go.$type] }, DynamicViewBody: { name: Ba.$type, properties: { props: { name: Ba.props, defaultValue: [], optional: true }, rules: { name: Ba.rules, defaultValue: [], optional: true }, steps: { name: Ba.steps, defaultValue: [], optional: true }, tags: { name: Ba.tags, optional: true } }, superTypes: [] }, DynamicViewDisplayVariantProperty: { name: Va.$type, properties: { key: { name: Va.key }, value: { name: Va.value } }, superTypes: [Wa.$type] }, DynamicViewGlobalPredicateRef: { name: Ha.$type, properties: { predicate: { name: Ha.predicate, referenceType: Do.$type } }, superTypes: [Ka.$type] }, DynamicViewIncludePredicate: { name: Ua.$type, properties: { exprs: { name: Ua.exprs } }, superTypes: [Ka.$type] }, DynamicViewProperty: { name: Wa.$type, properties: {}, superTypes: [ha.$type] }, DynamicViewRef: { name: Ga.$type, properties: { view: { name: Ga.view, referenceType: za.$type } }, superTypes: [] }, DynamicViewRule: { name: Ka.$type, properties: {}, superTypes: [] }, Element: { name: qa.$type, properties: { body: { name: qa.body, optional: true }, kind: { name: qa.kind, referenceType: Ya.$type }, name: { name: qa.name }, props: { name: qa.props, defaultValue: [], optional: true } }, superTypes: [To.$type, ns.$type, rs.$type, fs7.$type] }, ElementBody: { name: Ja.$type, properties: { elements: { name: Ja.elements, defaultValue: [], optional: true }, props: { name: Ja.props, defaultValue: [], optional: true }, tags: { name: Ja.tags, optional: true } }, superTypes: [] }, ElementKind: { name: Ya.$type, properties: { name: { name: Ya.name } }, superTypes: [Aa.$type] }, ElementKindExpression: { name: Xa.$type, properties: { isEqual: { name: Xa.isEqual, defaultValue: false, optional: true }, kind: { name: Xa.kind, referenceType: Ya.$type } }, superTypes: [vo.$type] }, ElementProperty: { name: Za.$type, properties: {}, superTypes: [ha.$type] }, ElementRef: { name: Qa.$type, properties: { modelElement: { name: Qa.modelElement } }, superTypes: [] }, ElementStringProperty: { name: $a.$type, properties: { key: { name: $a.key }, value: { name: $a.value } }, superTypes: [Za.$type, qs.$type] }, ElementStyleProperty: { name: eo2.$type, properties: { key: { name: eo2.key }, props: { name: eo2.props, defaultValue: [], optional: true } }, superTypes: [Za.$type] }, ElementTagExpression: { name: to2.$type, properties: { isEqual: { name: to2.isEqual, defaultValue: false, optional: true }, tag: { name: to2.tag } }, superTypes: [vo.$type] }, ElementView: { name: no2.$type, properties: { body: { name: no2.body, optional: true }, extends: { name: no2.extends, optional: true }, name: { name: no2.name, optional: true }, viewOf: { name: no2.viewOf, optional: true } }, superTypes: [Go.$type] }, ElementViewBody: { name: ro2.$type, properties: { props: { name: ro2.props, defaultValue: [], optional: true }, rules: { name: ro2.rules, defaultValue: [], optional: true }, tags: { name: ro2.tags, optional: true } }, superTypes: [] }, ElementViewRef: { name: io2.$type, properties: { view: { name: io2.view, referenceType: no2.$type } }, superTypes: [] }, ExpressionV2: { name: oo2.$type, properties: {}, superTypes: [] }, Expressions: { name: ao2.$type, properties: { prev: { name: ao2.prev, optional: true }, value: { name: ao2.value } }, superTypes: [] }, ExtendDeployment: { name: so2.$type, properties: { body: { name: so2.body }, deploymentNode: { name: so2.deploymentNode } }, superTypes: [To.$type] }, ExtendDeploymentBody: { name: co.$type, properties: { elements: { name: co.elements, defaultValue: [], optional: true }, props: { name: co.props, defaultValue: [], optional: true }, tags: { name: co.tags, optional: true } }, superTypes: [] }, ExtendElement: { name: lo2.$type, properties: { body: { name: lo2.body }, element: { name: lo2.element } }, superTypes: [fo.$type, To.$type] }, ExtendElementBody: { name: uo2.$type, properties: { elements: { name: uo2.elements, defaultValue: [], optional: true }, props: { name: uo2.props, defaultValue: [], optional: true }, tags: { name: uo2.tags, optional: true } }, superTypes: [] }, ExtendElementOrRelation: { name: fo.$type, properties: {}, superTypes: [ns.$type] }, ExtendElementProperty: { name: po.$type, properties: {}, superTypes: [] }, ExtendRelation: { name: mo.$type, properties: { body: { name: mo.body }, dotKind: { name: mo.dotKind, optional: true }, isBidirectional: { name: mo.isBidirectional, defaultValue: false, optional: true }, kind: { name: mo.kind, referenceType: Cs.$type, optional: true }, source: { name: mo.source }, target: { name: mo.target }, title: { name: mo.title, optional: true } }, superTypes: [fo.$type] }, ExtendRelationBody: { name: ho.$type, properties: { props: { name: ho.props, defaultValue: [], optional: true }, tags: { name: ho.tags, optional: true } }, superTypes: [] }, ExtendRelationProperty: { name: go2.$type, properties: {}, superTypes: [] }, FinallyBlock: { name: _o.$type, properties: { finally: { name: _o.finally }, title: { name: _o.title, optional: true }, tryCatch: { name: _o.tryCatch } }, superTypes: [ec.$type] }, FqnExpr: { name: vo.$type, properties: {}, superTypes: [bo.$type] }, FqnExprOrWhere: { name: bo.$type, properties: {}, superTypes: [xo.$type] }, FqnExprOrWith: { name: xo.$type, properties: {}, superTypes: [oo2.$type] }, FqnExprWhere: { name: So.$type, properties: { subject: { name: So.subject }, where: { name: So.where, optional: true } }, superTypes: [bo.$type] }, FqnExprWith: { name: Co.$type, properties: { custom: { name: Co.custom, optional: true }, subject: { name: Co.subject } }, superTypes: [xo.$type] }, FqnExpressions: { name: yo.$type, properties: { prev: { name: yo.prev, optional: true }, value: { name: yo.value } }, superTypes: [] }, FqnRef: { name: wo.$type, properties: { parent: { name: wo.parent, optional: true }, value: { name: wo.value, referenceType: fs7.$type } }, superTypes: [] }, FqnRefExpr: { name: Eo.$type, properties: { ref: { name: Eo.ref }, selector: { name: Eo.selector, optional: true } }, superTypes: [vo.$type] }, FqnReferenceable: { name: To.$type, properties: {}, superTypes: [] }, GlobalDynamicPredicateGroup: { name: Do.$type, properties: { name: { name: Do.name }, predicates: { name: Do.predicates, defaultValue: [], optional: true } }, superTypes: [] }, GlobalPredicateGroup: { name: Oo.$type, properties: { name: { name: Oo.name }, predicates: { name: Oo.predicates, defaultValue: [], optional: true } }, superTypes: [] }, GlobalStyle: { name: Ao.$type, properties: { id: { name: Ao.id }, props: { name: Ao.props, defaultValue: [], optional: true }, targets: { name: Ao.targets } }, superTypes: [] }, GlobalStyleGroup: { name: jo.$type, properties: { id: { name: jo.id }, styles: { name: jo.styles, defaultValue: [], optional: true } }, superTypes: [] }, GlobalStyleId: { name: Mo.$type, properties: { name: { name: Mo.name } }, superTypes: [] }, Globals: { name: ko.$type, properties: { name: { name: ko.name }, predicates: { name: ko.predicates, defaultValue: [], optional: true }, styles: { name: ko.styles, defaultValue: [], optional: true } }, superTypes: [] }, HexColor: { name: No.$type, properties: { hex: { name: No.hex } }, superTypes: [ya.$type] }, IconColorProperty: { name: Po.$type, properties: { customColor: { name: Po.customColor, referenceType: xa.$type, optional: true }, key: { name: Po.key }, themeColor: { name: Po.themeColor, optional: true } }, superTypes: [q12.$type] }, IconPositionProperty: { name: Fo.$type, properties: { key: { name: Fo.key }, value: { name: Fo.value } }, superTypes: [q12.$type] }, IconProperty: { name: Io.$type, properties: { key: { name: Io.key }, libicon: { name: Io.libicon, referenceType: Ho.$type, optional: true }, value: { name: Io.value, optional: true } }, superTypes: [Za.$type, q12.$type] }, IconSizeProperty: { name: Lo.$type, properties: { key: { name: Lo.key }, value: { name: Lo.value } }, superTypes: [As.$type, q12.$type] }, Imported: { name: Ro.$type, properties: { imported: { name: Ro.imported, referenceType: qa.$type }, prev: { name: Ro.prev, optional: true } }, superTypes: [rs.$type, fs7.$type] }, ImportsFromPoject: { name: zo.$type, properties: { imports: { name: zo.imports }, project: { name: zo.project } }, superTypes: [] }, InOutRelationExpr: { name: Vo.$type, properties: { inout: { name: Vo.inout } }, superTypes: [hs.$type] }, IncomingRelationExpr: { name: Bo.$type, properties: { to: { name: Bo.to } }, superTypes: [hs.$type] }, LibIcon: { name: Ho.$type, properties: { name: { name: Ho.name } }, superTypes: [] }, LikeC4Grammar: { name: Uo.$type, properties: { deployments: { name: Uo.deployments, defaultValue: [], optional: true }, globals: { name: Uo.globals, defaultValue: [], optional: true }, imports: { name: Uo.imports, defaultValue: [], optional: true }, likec4lib: { name: Uo.likec4lib, defaultValue: [], optional: true }, models: { name: Uo.models, defaultValue: [], optional: true }, specifications: { name: Uo.specifications, defaultValue: [], optional: true }, views: { name: Uo.views, defaultValue: [], optional: true } }, superTypes: [] }, LikeC4Lib: { name: Wo.$type, properties: { icons: { name: Wo.icons, defaultValue: [] } }, superTypes: [] }, LikeC4View: { name: Go.$type, properties: {}, superTypes: [] }, LineProperty: { name: Ko.$type, properties: { key: { name: Ko.key }, value: { name: Ko.value } }, superTypes: [ws.$type] }, LinkProperty: { name: qo.$type, properties: { key: { name: qo.key }, title: { name: qo.title, optional: true }, value: { name: qo.value } }, superTypes: [Za.$type, po.$type, go2.$type, Ss.$type, nc.$type] }, MarkdownOrString: { name: Jo.$type, properties: { markdown: { name: Jo.markdown, optional: true }, text: { name: Jo.text, optional: true } }, superTypes: [$o.$type] }, MetadataArray: { name: Yo.$type, properties: { values: { name: Yo.values, defaultValue: [] } }, superTypes: [$o.$type] }, MetadataAttribute: { name: Xo.$type, properties: { boolValue: { name: Xo.boolValue, defaultValue: false, optional: true }, key: { name: Xo.key }, value: { name: Xo.value, optional: true } }, superTypes: [qs.$type] }, MetadataBody: { name: Zo.$type, properties: { props: { name: Zo.props, defaultValue: [], optional: true } }, superTypes: [Qo.$type] }, MetadataProperty: { name: Qo.$type, properties: {}, superTypes: [Za.$type, po.$type, go2.$type, Ss.$type] }, MetadataValue: { name: $o.$type, properties: {}, superTypes: [] }, Model: { name: es.$type, properties: { elements: { name: es.elements, defaultValue: [], optional: true }, name: { name: es.name } }, superTypes: [] }, ModelDeployments: { name: ts.$type, properties: { elements: { name: ts.elements, defaultValue: [], optional: true }, name: { name: ts.name } }, superTypes: [] }, ModelElement: { name: ns.$type, properties: {}, superTypes: [] }, ModelReferenceable: { name: rs.$type, properties: {}, superTypes: [] }, ModelViews: { name: is2.$type, properties: { folder: { name: is2.folder, optional: true }, name: { name: is2.name }, styles: { name: is2.styles, defaultValue: [], optional: true }, views: { name: is2.views, defaultValue: [], optional: true } }, superTypes: [] }, MultipleProperty: { name: as.$type, properties: { key: { name: as.key }, value: { name: as.value, defaultValue: false } }, superTypes: [q12.$type] }, NavigateToProperty: { name: os.$type, properties: { key: { name: os.key }, value: { name: os.value } }, superTypes: [ha.$type] }, NotationProperty: { name: ss.$type, properties: { key: { name: ss.key }, value: { name: ss.value } }, superTypes: [qs.$type] }, NotesProperty: { name: cs.$type, properties: { key: { name: cs.key }, value: { name: cs.value } }, superTypes: [qs.$type] }, OpacityProperty: { name: ls.$type, properties: { key: { name: ls.key }, value: { name: ls.value } }, superTypes: [q12.$type] }, OutgoingRelationExpr: { name: us.$type, properties: { dotKind: { name: us.dotKind, optional: true }, from: { name: us.from }, isBidirectional: { name: us.isBidirectional, defaultValue: false, optional: true }, kind: { name: us.kind, referenceType: Cs.$type, optional: true } }, superTypes: [hs.$type] }, PaddingSizeProperty: { name: ds.$type, properties: { key: { name: ds.key }, value: { name: ds.value } }, superTypes: [As.$type, q12.$type] }, RGBAColor: { name: Ds.$type, properties: { alpha: { name: Ds.alpha, optional: true }, blue: { name: Ds.blue }, green: { name: Ds.green }, red: { name: Ds.red } }, superTypes: [ya.$type] }, Referenceable: { name: fs7.$type, properties: {}, superTypes: [To.$type] }, Relation: { name: ps.$type, properties: { body: { name: ps.body, optional: true }, description: { name: ps.description, optional: true }, dotKind: { name: ps.dotKind, optional: true }, isBidirectional: { name: ps.isBidirectional, defaultValue: false, optional: true }, kind: { name: ps.kind, referenceType: Cs.$type, optional: true }, source: { name: ps.source, optional: true }, tags: { name: ps.tags, optional: true }, target: { name: ps.target }, technology: { name: ps.technology, optional: true }, title: { name: ps.title, optional: true } }, superTypes: [ns.$type] }, RelationBody: { name: ms.$type, properties: { props: { name: ms.props, defaultValue: [], optional: true }, tags: { name: ms.tags, optional: true } }, superTypes: [] }, RelationExpr: { name: hs.$type, properties: {}, superTypes: [gs.$type] }, RelationExprOrWhere: { name: gs.$type, properties: {}, superTypes: [_s.$type] }, RelationExprOrWith: { name: _s.$type, properties: {}, superTypes: [oo2.$type] }, RelationExprWhere: { name: vs.$type, properties: { subject: { name: vs.subject }, where: { name: vs.where, optional: true } }, superTypes: [gs.$type] }, RelationExprWith: { name: ys.$type, properties: { custom: { name: ys.custom, optional: true }, subject: { name: ys.subject } }, superTypes: [_s.$type] }, RelationKindDotRef: { name: bs.$type, properties: { kind: { name: bs.kind, referenceType: Cs.$type } }, superTypes: [] }, RelationNavigateToProperty: { name: xs.$type, properties: { key: { name: xs.key }, value: { name: xs.value } }, superTypes: [Ss.$type] }, RelationProperty: { name: Ss.$type, properties: {}, superTypes: [ha.$type] }, RelationStringProperty: { name: Ts.$type, properties: { key: { name: Ts.key }, value: { name: Ts.value } }, superTypes: [Ss.$type, qs.$type] }, RelationStyleProperty: { name: Es.$type, properties: { key: { name: Es.key }, props: { name: Es.props, defaultValue: [], optional: true } }, superTypes: [Ss.$type] }, RelationshipKind: { name: Cs.$type, properties: { name: { name: Cs.name } }, superTypes: [] }, RelationshipStyleProperty: { name: ws.$type, properties: {}, superTypes: [ha.$type] }, ShapeProperty: { name: Os.$type, properties: { key: { name: Os.key }, value: { name: Os.value } }, superTypes: [q12.$type] }, ShapeSizeProperty: { name: ks.$type, properties: { key: { name: ks.key }, value: { name: ks.value } }, superTypes: [As.$type, q12.$type] }, SizeProperty: { name: As.$type, properties: {}, superTypes: [] }, SizingProperty: { name: js.$type, properties: { key: { name: js.key }, value: { name: js.value } }, superTypes: [q12.$type] }, SpecificationColor: { name: Ms.$type, properties: { color: { name: Ms.color }, name: { name: Ms.name } }, superTypes: [] }, SpecificationDeploymentNodeKind: { name: Ns.$type, properties: { kind: { name: Ns.kind }, props: { name: Ns.props, defaultValue: [], optional: true }, tags: { name: Ns.tags, optional: true } }, superTypes: [] }, SpecificationElementKind: { name: Ps.$type, properties: { kind: { name: Ps.kind }, props: { name: Ps.props, defaultValue: [], optional: true }, tags: { name: Ps.tags, optional: true } }, superTypes: [] }, SpecificationElementStringProperty: { name: Fs.$type, properties: { key: { name: Fs.key }, value: { name: Fs.value } }, superTypes: [qs.$type] }, SpecificationRelationshipKind: { name: Is.$type, properties: { kind: { name: Is.kind }, props: { name: Is.props, defaultValue: [], optional: true }, tags: { name: Is.tags, optional: true } }, superTypes: [] }, SpecificationRelationshipStringProperty: { name: Ls.$type, properties: { key: { name: Ls.key }, value: { name: Ls.value } }, superTypes: [qs.$type] }, SpecificationRule: { name: Rs.$type, properties: { colors: { name: Rs.colors, defaultValue: [], optional: true }, deploymentNodes: { name: Rs.deploymentNodes, defaultValue: [], optional: true }, elements: { name: Rs.elements, defaultValue: [], optional: true }, name: { name: Rs.name }, relationships: { name: Rs.relationships, defaultValue: [], optional: true }, tags: { name: Rs.tags, defaultValue: [], optional: true } }, superTypes: [] }, SpecificationTag: { name: zs.$type, properties: { color: { name: zs.color, optional: true }, customColor: { name: zs.customColor, referenceType: xa.$type, optional: true }, tag: { name: zs.tag }, themeColor: { name: zs.themeColor, optional: true } }, superTypes: [] }, Step: { name: Bs.$type, properties: { custom: { name: Bs.custom, optional: true }, dotKind: { name: Bs.dotKind, optional: true }, isBackward: { name: Bs.isBackward, defaultValue: false, optional: true }, kind: { name: Bs.kind, referenceType: Cs.$type, optional: true }, source: { name: Bs.source }, target: { name: Bs.target }, title: { name: Bs.title, optional: true } }, superTypes: [pa.$type, Vs.$type] }, StepOrSeries: { name: Vs.$type, properties: {}, superTypes: [Ws.$type] }, StepSeries: { name: Us.$type, properties: { custom: { name: Us.custom, optional: true }, dotKind: { name: Us.dotKind, optional: true }, kind: { name: Us.kind, referenceType: Cs.$type, optional: true }, source: { name: Us.source }, target: { name: Us.target }, title: { name: Us.title, optional: true } }, superTypes: [pa.$type, Vs.$type] }, StepStatement: { name: Ws.$type, properties: {}, superTypes: [] }, StepsBlock: { name: Hs.$type, properties: { steps: { name: Hs.steps, defaultValue: [] } }, superTypes: [] }, StrictFqnElementRef: { name: Gs.$type, properties: { el: { name: Gs.el, referenceType: qa.$type }, parent: { name: Gs.parent, optional: true } }, superTypes: [] }, StrictFqnRef: { name: Ks.$type, properties: { parent: { name: Ks.parent, optional: true }, value: { name: Ks.value, referenceType: fs7.$type } }, superTypes: [] }, StringProperty: { name: qs.$type, properties: {}, superTypes: [ha.$type] }, StyleProperty: { name: q12.$type, properties: {}, superTypes: [ha.$type] }, SubflowStep: { name: Js.$type, properties: { kind: { name: Js.kind }, steps: { name: Js.steps, defaultValue: [] }, title: { name: Js.title, optional: true } }, superTypes: [Hs.$type, Ws.$type] }, Tag: { name: Ys.$type, properties: { name: { name: Ys.name } }, superTypes: [] }, TagRef: { name: Xs.$type, properties: { tag: { name: Xs.tag, referenceType: Ys.$type } }, superTypes: [] }, Tags: { name: Zs.$type, properties: { prev: { name: Zs.prev, optional: true }, values: { name: Zs.values, defaultValue: [] } }, superTypes: [] }, TextSizeProperty: { name: Qs.$type, properties: { key: { name: Qs.key }, value: { name: Qs.value } }, superTypes: [As.$type, q12.$type] }, TryBlock: { name: $s.$type, properties: { steps: { name: $s.steps, defaultValue: [] }, title: { name: $s.title, optional: true } }, superTypes: [Hs.$type, ec.$type] }, TryStep: { name: ec.$type, properties: {}, superTypes: [Ws.$type] }, ViewOrderProperty: { name: tc.$type, properties: { key: { name: tc.key }, value: { name: tc.value } }, superTypes: [nc.$type] }, ViewProperty: { name: nc.$type, properties: {}, superTypes: [ha.$type, Wa.$type] }, ViewRef: { name: rc.$type, properties: { view: { name: rc.view, referenceType: Go.$type } }, superTypes: [] }, ViewRoutingProperty: { name: ic.$type, properties: { key: { name: ic.key }, value: { name: ic.value } }, superTypes: [nc.$type] }, ViewRule: { name: ac.$type, properties: {}, superTypes: [] }, ViewRuleAncestors: { name: oc.$type, properties: { key: { name: oc.key }, value: { name: oc.value, defaultValue: false } }, superTypes: [Fa.$type] }, ViewRuleAutoLayout: { name: sc.$type, properties: { direction: { name: sc.direction }, nodeSep: { name: sc.nodeSep, optional: true }, rankSep: { name: sc.rankSep, optional: true }, routing: { name: sc.routing, optional: true } }, superTypes: [Fa.$type, Ka.$type, ac.$type] }, ViewRuleGlobalPredicateRef: { name: cc2.$type, properties: { predicate: { name: cc2.predicate, referenceType: Oo.$type } }, superTypes: [ac.$type] }, ViewRuleGlobalStyle: { name: lc.$type, properties: { style: { name: lc.style, referenceType: Mo.$type } }, superTypes: [mc.$type] }, ViewRuleGroup: { name: uc.$type, properties: { groupRules: { name: uc.groupRules, defaultValue: [], optional: true }, props: { name: uc.props, defaultValue: [], optional: true }, title: { name: uc.title, optional: true } }, superTypes: [ac.$type] }, ViewRulePredicate: { name: dc.$type, properties: { exprs: { name: dc.exprs }, isInclude: { name: dc.isInclude, defaultValue: false, optional: true } }, superTypes: [ac.$type] }, ViewRuleRank: { name: fc.$type, properties: { targets: { name: fc.targets }, value: { name: fc.value, optional: true } }, superTypes: [ac.$type] }, ViewRuleStyle: { name: pc.$type, properties: { props: { name: pc.props, defaultValue: [], optional: true }, targets: { name: pc.targets } }, superTypes: [mc.$type] }, ViewRuleStyleOrGlobalRef: { name: mc.$type, properties: {}, superTypes: [Ka.$type, ac.$type] }, ViewStringProperty: { name: hc.$type, properties: { key: { name: hc.key }, value: { name: hc.value } }, superTypes: [qs.$type, nc.$type] }, WhereBinaryExpression: { name: gc.$type, properties: { left: { name: gc.left }, operator: { name: gc.operator }, right: { name: gc.right } }, superTypes: [vc.$type, Dc.$type] }, WhereElement: { name: _c.$type, properties: {}, superTypes: [vc.$type] }, WhereElementExpression: { name: vc.$type, properties: {}, superTypes: [Cc.$type] }, WhereElementKind: { name: yc.$type, properties: { not: { name: yc.not, defaultValue: false, optional: true }, operator: { name: yc.operator }, value: { name: yc.value, referenceType: Aa.$type } }, superTypes: [_c.$type, wc.$type] }, WhereElementMetadata: { name: bc.$type, properties: { key: { name: bc.key }, not: { name: bc.not, defaultValue: false, optional: true }, operator: { name: bc.operator, optional: true }, value: { name: bc.value, optional: true } }, superTypes: [_c.$type, Tc.$type] }, WhereElementNegation: { name: xc.$type, properties: { value: { name: xc.value } }, superTypes: [vc.$type] }, WhereElementTag: { name: Sc.$type, properties: { not: { name: Sc.not, defaultValue: false, optional: true }, operator: { name: Sc.operator }, value: { name: Sc.value } }, superTypes: [_c.$type, Fc.$type] }, WhereExpression: { name: Cc.$type, properties: {}, superTypes: [] }, WhereKindEqual: { name: wc.$type, properties: {}, superTypes: [] }, WhereMetadataEqual: { name: Tc.$type, properties: {}, superTypes: [] }, WhereRelation: { name: Ec.$type, properties: {}, superTypes: [Dc.$type] }, WhereRelationExpression: { name: Dc.$type, properties: {}, superTypes: [Cc.$type] }, WhereRelationKind: { name: Oc.$type, properties: { not: { name: Oc.not, defaultValue: false, optional: true }, operator: { name: Oc.operator }, value: { name: Oc.value, referenceType: Cs.$type } }, superTypes: [wc.$type, Ec.$type] }, WhereRelationMetadata: { name: kc.$type, properties: { key: { name: kc.key }, not: { name: kc.not, defaultValue: false, optional: true }, operator: { name: kc.operator, optional: true }, value: { name: kc.value, optional: true } }, superTypes: [Tc.$type, Ec.$type] }, WhereRelationNegation: { name: Ac.$type, properties: { value: { name: Ac.value } }, superTypes: [Dc.$type] }, WhereRelationParticipantKind: { name: jc.$type, properties: { not: { name: jc.not, defaultValue: false, optional: true }, operator: { name: jc.operator }, participant: { name: jc.participant }, value: { name: jc.value, referenceType: Aa.$type } }, superTypes: [wc.$type, Ec.$type] }, WhereRelationParticipantMetadata: { name: Mc.$type, properties: { key: { name: Mc.key }, not: { name: Mc.not, defaultValue: false, optional: true }, operator: { name: Mc.operator, optional: true }, participant: { name: Mc.participant }, value: { name: Mc.value, optional: true } }, superTypes: [Tc.$type, Ec.$type] }, WhereRelationParticipantTag: { name: Nc.$type, properties: { not: { name: Nc.not, defaultValue: false, optional: true }, operator: { name: Nc.operator }, participant: { name: Nc.participant }, value: { name: Nc.value } }, superTypes: [Ec.$type, Fc.$type] }, WhereRelationTag: { name: Pc.$type, properties: { not: { name: Pc.not, defaultValue: false, optional: true }, operator: { name: Pc.operator }, value: { name: Pc.value } }, superTypes: [Ec.$type, Fc.$type] }, WhereTagEqual: { name: Fc.$type, properties: {}, superTypes: [] }, WildcardExpression: { name: Ic.$type, properties: { isWildcard: { name: Ic.isWildcard, defaultValue: false } }, superTypes: [vo.$type] } };
+  types = { AbstractStep: { name: pa.$type, properties: { custom: { name: pa.custom, optional: true }, dotKind: { name: pa.dotKind, optional: true }, kind: { name: pa.kind, referenceType: Cs.$type, optional: true }, target: { name: pa.target }, title: { name: pa.title, optional: true } }, superTypes: [] }, AltSteps: { name: ma.$type, properties: { branches: { name: ma.branches, defaultValue: [] }, title: { name: ma.title, optional: true } }, superTypes: [Ws.$type] }, AnyProperty: { name: ha.$type, properties: {}, superTypes: [] }, ArrowProperty: { name: ga.$type, properties: { key: { name: ga.key }, value: { name: ga.value } }, superTypes: [ws.$type] }, BorderProperty: { name: _a3.$type, properties: { key: { name: _a3.key }, value: { name: _a3.value } }, superTypes: [q12.$type] }, CatchBlock: { name: va.$type, properties: { catch: { name: va.catch }, title: { name: va.title, optional: true }, try: { name: va.try } }, superTypes: [ec.$type] }, ColorLiteral: { name: ya.$type, properties: {}, superTypes: [] }, ColorProperty: { name: ba.$type, properties: { customColor: { name: ba.customColor, referenceType: xa.$type, optional: true }, key: { name: ba.key }, themeColor: { name: ba.themeColor, optional: true } }, superTypes: [ws.$type, q12.$type] }, CustomColor: { name: xa.$type, properties: { name: { name: xa.name } }, superTypes: [] }, CustomElementProperties: { name: Sa.$type, properties: { props: { name: Sa.props, defaultValue: [], optional: true } }, superTypes: [] }, CustomRelationProperties: { name: Ca.$type, properties: { props: { name: Ca.props, defaultValue: [], optional: true } }, superTypes: [] }, DeployedInstance: { name: wa.$type, properties: { body: { name: wa.body, optional: true }, name: { name: wa.name, optional: true }, summary: { name: wa.summary, optional: true }, target: { name: wa.target }, title: { name: wa.title, optional: true } }, superTypes: [Ea.$type, fs8.$type] }, DeployedInstanceBody: { name: Ta.$type, properties: { elements: { name: Ta.elements, defaultValue: [], optional: true }, props: { name: Ta.props, defaultValue: [], optional: true }, tags: { name: Ta.tags, optional: true } }, superTypes: [] }, DeploymentElement: { name: Ea.$type, properties: {}, superTypes: [] }, DeploymentNode: { name: Da.$type, properties: { body: { name: Da.body, optional: true }, kind: { name: Da.kind, referenceType: ka.$type }, name: { name: Da.name }, summary: { name: Da.summary, optional: true }, title: { name: Da.title, optional: true } }, superTypes: [Ea.$type, fs8.$type] }, DeploymentNodeBody: { name: Oa.$type, properties: { elements: { name: Oa.elements, defaultValue: [], optional: true }, props: { name: Oa.props, defaultValue: [], optional: true }, tags: { name: Oa.tags, optional: true } }, superTypes: [] }, DeploymentNodeKind: { name: ka.$type, properties: { name: { name: ka.name } }, superTypes: [Aa.$type] }, DeploymentNodeOrElementKind: { name: Aa.$type, properties: {}, superTypes: [] }, DeploymentRelation: { name: ja.$type, properties: { body: { name: ja.body, optional: true }, description: { name: ja.description, optional: true }, dotKind: { name: ja.dotKind, optional: true }, isBidirectional: { name: ja.isBidirectional, defaultValue: false, optional: true }, kind: { name: ja.kind, referenceType: Cs.$type, optional: true }, source: { name: ja.source, optional: true }, tags: { name: ja.tags, optional: true }, target: { name: ja.target }, technology: { name: ja.technology, optional: true }, title: { name: ja.title, optional: true } }, superTypes: [] }, DeploymentRelationBody: { name: Ma.$type, properties: { props: { name: Ma.props, defaultValue: [], optional: true }, tags: { name: Ma.tags, optional: true } }, superTypes: [] }, DeploymentView: { name: Na.$type, properties: { body: { name: Na.body, optional: true }, name: { name: Na.name } }, superTypes: [Go.$type] }, DeploymentViewBody: { name: Pa.$type, properties: { props: { name: Pa.props, defaultValue: [], optional: true }, rules: { name: Pa.rules, defaultValue: [], optional: true }, tags: { name: Pa.tags, optional: true } }, superTypes: [] }, DeploymentViewRule: { name: Fa.$type, properties: {}, superTypes: [] }, DeploymentViewRulePredicate: { name: Ia.$type, properties: { expr: { name: Ia.expr }, isInclude: { name: Ia.isInclude, defaultValue: false, optional: true } }, superTypes: [Fa.$type] }, DeploymentViewRuleStyle: { name: La.$type, properties: { props: { name: La.props, defaultValue: [], optional: true }, targets: { name: La.targets } }, superTypes: [Fa.$type] }, DirectedRelationExpr: { name: Ra.$type, properties: { source: { name: Ra.source }, target: { name: Ra.target } }, superTypes: [hs.$type] }, DynamicView: { name: za.$type, properties: { body: { name: za.body, optional: true }, name: { name: za.name } }, superTypes: [Go.$type] }, DynamicViewBody: { name: Ba.$type, properties: { props: { name: Ba.props, defaultValue: [], optional: true }, rules: { name: Ba.rules, defaultValue: [], optional: true }, steps: { name: Ba.steps, defaultValue: [], optional: true }, tags: { name: Ba.tags, optional: true } }, superTypes: [] }, DynamicViewDisplayVariantProperty: { name: Va.$type, properties: { key: { name: Va.key }, value: { name: Va.value } }, superTypes: [Wa.$type] }, DynamicViewGlobalPredicateRef: { name: Ha.$type, properties: { predicate: { name: Ha.predicate, referenceType: Do.$type } }, superTypes: [Ka.$type] }, DynamicViewIncludePredicate: { name: Ua.$type, properties: { exprs: { name: Ua.exprs } }, superTypes: [Ka.$type] }, DynamicViewProperty: { name: Wa.$type, properties: {}, superTypes: [ha.$type] }, DynamicViewRef: { name: Ga.$type, properties: { view: { name: Ga.view, referenceType: za.$type } }, superTypes: [] }, DynamicViewRule: { name: Ka.$type, properties: {}, superTypes: [] }, Element: { name: qa.$type, properties: { body: { name: qa.body, optional: true }, kind: { name: qa.kind, referenceType: Ya.$type }, name: { name: qa.name }, props: { name: qa.props, defaultValue: [], optional: true } }, superTypes: [To.$type, ns.$type, rs.$type, fs8.$type] }, ElementBody: { name: Ja.$type, properties: { elements: { name: Ja.elements, defaultValue: [], optional: true }, props: { name: Ja.props, defaultValue: [], optional: true }, tags: { name: Ja.tags, optional: true } }, superTypes: [] }, ElementKind: { name: Ya.$type, properties: { name: { name: Ya.name } }, superTypes: [Aa.$type] }, ElementKindExpression: { name: Xa.$type, properties: { isEqual: { name: Xa.isEqual, defaultValue: false, optional: true }, kind: { name: Xa.kind, referenceType: Ya.$type } }, superTypes: [vo.$type] }, ElementProperty: { name: Za.$type, properties: {}, superTypes: [ha.$type] }, ElementRef: { name: Qa.$type, properties: { modelElement: { name: Qa.modelElement } }, superTypes: [] }, ElementStringProperty: { name: $a.$type, properties: { key: { name: $a.key }, value: { name: $a.value } }, superTypes: [Za.$type, qs.$type] }, ElementStyleProperty: { name: eo2.$type, properties: { key: { name: eo2.key }, props: { name: eo2.props, defaultValue: [], optional: true } }, superTypes: [Za.$type] }, ElementTagExpression: { name: to2.$type, properties: { isEqual: { name: to2.isEqual, defaultValue: false, optional: true }, tag: { name: to2.tag } }, superTypes: [vo.$type] }, ElementView: { name: no2.$type, properties: { body: { name: no2.body, optional: true }, extends: { name: no2.extends, optional: true }, name: { name: no2.name, optional: true }, viewOf: { name: no2.viewOf, optional: true } }, superTypes: [Go.$type] }, ElementViewBody: { name: ro2.$type, properties: { props: { name: ro2.props, defaultValue: [], optional: true }, rules: { name: ro2.rules, defaultValue: [], optional: true }, tags: { name: ro2.tags, optional: true } }, superTypes: [] }, ElementViewRef: { name: io2.$type, properties: { view: { name: io2.view, referenceType: no2.$type } }, superTypes: [] }, ExpressionV2: { name: oo2.$type, properties: {}, superTypes: [] }, Expressions: { name: ao2.$type, properties: { prev: { name: ao2.prev, optional: true }, value: { name: ao2.value } }, superTypes: [] }, ExtendDeployment: { name: so2.$type, properties: { body: { name: so2.body }, deploymentNode: { name: so2.deploymentNode } }, superTypes: [To.$type] }, ExtendDeploymentBody: { name: co.$type, properties: { elements: { name: co.elements, defaultValue: [], optional: true }, props: { name: co.props, defaultValue: [], optional: true }, tags: { name: co.tags, optional: true } }, superTypes: [] }, ExtendElement: { name: lo2.$type, properties: { body: { name: lo2.body }, element: { name: lo2.element } }, superTypes: [fo.$type, To.$type] }, ExtendElementBody: { name: uo2.$type, properties: { elements: { name: uo2.elements, defaultValue: [], optional: true }, props: { name: uo2.props, defaultValue: [], optional: true }, tags: { name: uo2.tags, optional: true } }, superTypes: [] }, ExtendElementOrRelation: { name: fo.$type, properties: {}, superTypes: [ns.$type] }, ExtendElementProperty: { name: po.$type, properties: {}, superTypes: [] }, ExtendRelation: { name: mo.$type, properties: { body: { name: mo.body }, dotKind: { name: mo.dotKind, optional: true }, isBidirectional: { name: mo.isBidirectional, defaultValue: false, optional: true }, kind: { name: mo.kind, referenceType: Cs.$type, optional: true }, source: { name: mo.source }, target: { name: mo.target }, title: { name: mo.title, optional: true } }, superTypes: [fo.$type] }, ExtendRelationBody: { name: ho.$type, properties: { props: { name: ho.props, defaultValue: [], optional: true }, tags: { name: ho.tags, optional: true } }, superTypes: [] }, ExtendRelationProperty: { name: go2.$type, properties: {}, superTypes: [] }, FinallyBlock: { name: _o.$type, properties: { finally: { name: _o.finally }, title: { name: _o.title, optional: true }, tryCatch: { name: _o.tryCatch } }, superTypes: [ec.$type] }, FqnExpr: { name: vo.$type, properties: {}, superTypes: [bo.$type] }, FqnExprOrWhere: { name: bo.$type, properties: {}, superTypes: [xo.$type] }, FqnExprOrWith: { name: xo.$type, properties: {}, superTypes: [oo2.$type] }, FqnExprWhere: { name: So.$type, properties: { subject: { name: So.subject }, where: { name: So.where, optional: true } }, superTypes: [bo.$type] }, FqnExprWith: { name: Co.$type, properties: { custom: { name: Co.custom, optional: true }, subject: { name: Co.subject } }, superTypes: [xo.$type] }, FqnExpressions: { name: yo.$type, properties: { prev: { name: yo.prev, optional: true }, value: { name: yo.value } }, superTypes: [] }, FqnRef: { name: wo.$type, properties: { parent: { name: wo.parent, optional: true }, value: { name: wo.value, referenceType: fs8.$type } }, superTypes: [] }, FqnRefExpr: { name: Eo.$type, properties: { ref: { name: Eo.ref }, selector: { name: Eo.selector, optional: true } }, superTypes: [vo.$type] }, FqnReferenceable: { name: To.$type, properties: {}, superTypes: [] }, GlobalDynamicPredicateGroup: { name: Do.$type, properties: { name: { name: Do.name }, predicates: { name: Do.predicates, defaultValue: [], optional: true } }, superTypes: [] }, GlobalPredicateGroup: { name: Oo.$type, properties: { name: { name: Oo.name }, predicates: { name: Oo.predicates, defaultValue: [], optional: true } }, superTypes: [] }, GlobalStyle: { name: Ao.$type, properties: { id: { name: Ao.id }, props: { name: Ao.props, defaultValue: [], optional: true }, targets: { name: Ao.targets } }, superTypes: [] }, GlobalStyleGroup: { name: jo.$type, properties: { id: { name: jo.id }, styles: { name: jo.styles, defaultValue: [], optional: true } }, superTypes: [] }, GlobalStyleId: { name: Mo.$type, properties: { name: { name: Mo.name } }, superTypes: [] }, Globals: { name: ko.$type, properties: { name: { name: ko.name }, predicates: { name: ko.predicates, defaultValue: [], optional: true }, styles: { name: ko.styles, defaultValue: [], optional: true } }, superTypes: [] }, HexColor: { name: No.$type, properties: { hex: { name: No.hex } }, superTypes: [ya.$type] }, IconColorProperty: { name: Po.$type, properties: { customColor: { name: Po.customColor, referenceType: xa.$type, optional: true }, key: { name: Po.key }, themeColor: { name: Po.themeColor, optional: true } }, superTypes: [q12.$type] }, IconPositionProperty: { name: Fo.$type, properties: { key: { name: Fo.key }, value: { name: Fo.value } }, superTypes: [q12.$type] }, IconProperty: { name: Io.$type, properties: { key: { name: Io.key }, libicon: { name: Io.libicon, referenceType: Ho.$type, optional: true }, value: { name: Io.value, optional: true } }, superTypes: [Za.$type, q12.$type] }, IconSizeProperty: { name: Lo.$type, properties: { key: { name: Lo.key }, value: { name: Lo.value } }, superTypes: [As.$type, q12.$type] }, Imported: { name: Ro.$type, properties: { imported: { name: Ro.imported, referenceType: qa.$type }, prev: { name: Ro.prev, optional: true } }, superTypes: [rs.$type, fs8.$type] }, ImportsFromPoject: { name: zo.$type, properties: { imports: { name: zo.imports }, project: { name: zo.project } }, superTypes: [] }, InOutRelationExpr: { name: Vo.$type, properties: { inout: { name: Vo.inout } }, superTypes: [hs.$type] }, IncomingRelationExpr: { name: Bo.$type, properties: { to: { name: Bo.to } }, superTypes: [hs.$type] }, LibIcon: { name: Ho.$type, properties: { name: { name: Ho.name } }, superTypes: [] }, LikeC4Grammar: { name: Uo.$type, properties: { deployments: { name: Uo.deployments, defaultValue: [], optional: true }, globals: { name: Uo.globals, defaultValue: [], optional: true }, imports: { name: Uo.imports, defaultValue: [], optional: true }, likec4lib: { name: Uo.likec4lib, defaultValue: [], optional: true }, models: { name: Uo.models, defaultValue: [], optional: true }, specifications: { name: Uo.specifications, defaultValue: [], optional: true }, views: { name: Uo.views, defaultValue: [], optional: true } }, superTypes: [] }, LikeC4Lib: { name: Wo.$type, properties: { icons: { name: Wo.icons, defaultValue: [] } }, superTypes: [] }, LikeC4View: { name: Go.$type, properties: {}, superTypes: [] }, LineProperty: { name: Ko.$type, properties: { key: { name: Ko.key }, value: { name: Ko.value } }, superTypes: [ws.$type] }, LinkProperty: { name: qo.$type, properties: { key: { name: qo.key }, title: { name: qo.title, optional: true }, value: { name: qo.value } }, superTypes: [Za.$type, po.$type, go2.$type, Ss.$type, nc.$type] }, MarkdownOrString: { name: Jo.$type, properties: { markdown: { name: Jo.markdown, optional: true }, text: { name: Jo.text, optional: true } }, superTypes: [$o.$type] }, MetadataArray: { name: Yo.$type, properties: { values: { name: Yo.values, defaultValue: [] } }, superTypes: [$o.$type] }, MetadataAttribute: { name: Xo.$type, properties: { boolValue: { name: Xo.boolValue, defaultValue: false, optional: true }, key: { name: Xo.key }, value: { name: Xo.value, optional: true } }, superTypes: [qs.$type] }, MetadataBody: { name: Zo.$type, properties: { props: { name: Zo.props, defaultValue: [], optional: true } }, superTypes: [Qo.$type] }, MetadataProperty: { name: Qo.$type, properties: {}, superTypes: [Za.$type, po.$type, go2.$type, Ss.$type] }, MetadataValue: { name: $o.$type, properties: {}, superTypes: [] }, Model: { name: es.$type, properties: { elements: { name: es.elements, defaultValue: [], optional: true }, name: { name: es.name } }, superTypes: [] }, ModelDeployments: { name: ts.$type, properties: { elements: { name: ts.elements, defaultValue: [], optional: true }, name: { name: ts.name } }, superTypes: [] }, ModelElement: { name: ns.$type, properties: {}, superTypes: [] }, ModelReferenceable: { name: rs.$type, properties: {}, superTypes: [] }, ModelViews: { name: is2.$type, properties: { folder: { name: is2.folder, optional: true }, name: { name: is2.name }, styles: { name: is2.styles, defaultValue: [], optional: true }, views: { name: is2.views, defaultValue: [], optional: true } }, superTypes: [] }, MultipleProperty: { name: as.$type, properties: { key: { name: as.key }, value: { name: as.value, defaultValue: false } }, superTypes: [q12.$type] }, NavigateToProperty: { name: os.$type, properties: { key: { name: os.key }, value: { name: os.value } }, superTypes: [ha.$type] }, NotationProperty: { name: ss.$type, properties: { key: { name: ss.key }, value: { name: ss.value } }, superTypes: [qs.$type] }, NotesProperty: { name: cs.$type, properties: { key: { name: cs.key }, value: { name: cs.value } }, superTypes: [qs.$type] }, OpacityProperty: { name: ls.$type, properties: { key: { name: ls.key }, value: { name: ls.value } }, superTypes: [q12.$type] }, OutgoingRelationExpr: { name: us.$type, properties: { dotKind: { name: us.dotKind, optional: true }, from: { name: us.from }, isBidirectional: { name: us.isBidirectional, defaultValue: false, optional: true }, kind: { name: us.kind, referenceType: Cs.$type, optional: true } }, superTypes: [hs.$type] }, PaddingSizeProperty: { name: ds.$type, properties: { key: { name: ds.key }, value: { name: ds.value } }, superTypes: [As.$type, q12.$type] }, RGBAColor: { name: Ds.$type, properties: { alpha: { name: Ds.alpha, optional: true }, blue: { name: Ds.blue }, green: { name: Ds.green }, red: { name: Ds.red } }, superTypes: [ya.$type] }, Referenceable: { name: fs8.$type, properties: {}, superTypes: [To.$type] }, Relation: { name: ps.$type, properties: { body: { name: ps.body, optional: true }, description: { name: ps.description, optional: true }, dotKind: { name: ps.dotKind, optional: true }, isBidirectional: { name: ps.isBidirectional, defaultValue: false, optional: true }, kind: { name: ps.kind, referenceType: Cs.$type, optional: true }, source: { name: ps.source, optional: true }, tags: { name: ps.tags, optional: true }, target: { name: ps.target }, technology: { name: ps.technology, optional: true }, title: { name: ps.title, optional: true } }, superTypes: [ns.$type] }, RelationBody: { name: ms.$type, properties: { props: { name: ms.props, defaultValue: [], optional: true }, tags: { name: ms.tags, optional: true } }, superTypes: [] }, RelationExpr: { name: hs.$type, properties: {}, superTypes: [gs.$type] }, RelationExprOrWhere: { name: gs.$type, properties: {}, superTypes: [_s.$type] }, RelationExprOrWith: { name: _s.$type, properties: {}, superTypes: [oo2.$type] }, RelationExprWhere: { name: vs.$type, properties: { subject: { name: vs.subject }, where: { name: vs.where, optional: true } }, superTypes: [gs.$type] }, RelationExprWith: { name: ys.$type, properties: { custom: { name: ys.custom, optional: true }, subject: { name: ys.subject } }, superTypes: [_s.$type] }, RelationKindDotRef: { name: bs.$type, properties: { kind: { name: bs.kind, referenceType: Cs.$type } }, superTypes: [] }, RelationNavigateToProperty: { name: xs.$type, properties: { key: { name: xs.key }, value: { name: xs.value } }, superTypes: [Ss.$type] }, RelationProperty: { name: Ss.$type, properties: {}, superTypes: [ha.$type] }, RelationStringProperty: { name: Ts.$type, properties: { key: { name: Ts.key }, value: { name: Ts.value } }, superTypes: [Ss.$type, qs.$type] }, RelationStyleProperty: { name: Es.$type, properties: { key: { name: Es.key }, props: { name: Es.props, defaultValue: [], optional: true } }, superTypes: [Ss.$type] }, RelationshipKind: { name: Cs.$type, properties: { name: { name: Cs.name } }, superTypes: [] }, RelationshipStyleProperty: { name: ws.$type, properties: {}, superTypes: [ha.$type] }, ShapeProperty: { name: Os.$type, properties: { key: { name: Os.key }, value: { name: Os.value } }, superTypes: [q12.$type] }, ShapeSizeProperty: { name: ks.$type, properties: { key: { name: ks.key }, value: { name: ks.value } }, superTypes: [As.$type, q12.$type] }, SizeProperty: { name: As.$type, properties: {}, superTypes: [] }, SizingProperty: { name: js.$type, properties: { key: { name: js.key }, value: { name: js.value } }, superTypes: [q12.$type] }, SpecificationColor: { name: Ms.$type, properties: { color: { name: Ms.color }, name: { name: Ms.name } }, superTypes: [] }, SpecificationDeploymentNodeKind: { name: Ns.$type, properties: { kind: { name: Ns.kind }, props: { name: Ns.props, defaultValue: [], optional: true }, tags: { name: Ns.tags, optional: true } }, superTypes: [] }, SpecificationElementKind: { name: Ps.$type, properties: { kind: { name: Ps.kind }, props: { name: Ps.props, defaultValue: [], optional: true }, tags: { name: Ps.tags, optional: true } }, superTypes: [] }, SpecificationElementStringProperty: { name: Fs.$type, properties: { key: { name: Fs.key }, value: { name: Fs.value } }, superTypes: [qs.$type] }, SpecificationRelationshipKind: { name: Is.$type, properties: { kind: { name: Is.kind }, props: { name: Is.props, defaultValue: [], optional: true }, tags: { name: Is.tags, optional: true } }, superTypes: [] }, SpecificationRelationshipStringProperty: { name: Ls.$type, properties: { key: { name: Ls.key }, value: { name: Ls.value } }, superTypes: [qs.$type] }, SpecificationRule: { name: Rs.$type, properties: { colors: { name: Rs.colors, defaultValue: [], optional: true }, deploymentNodes: { name: Rs.deploymentNodes, defaultValue: [], optional: true }, elements: { name: Rs.elements, defaultValue: [], optional: true }, name: { name: Rs.name }, relationships: { name: Rs.relationships, defaultValue: [], optional: true }, tags: { name: Rs.tags, defaultValue: [], optional: true } }, superTypes: [] }, SpecificationTag: { name: zs.$type, properties: { color: { name: zs.color, optional: true }, customColor: { name: zs.customColor, referenceType: xa.$type, optional: true }, tag: { name: zs.tag }, themeColor: { name: zs.themeColor, optional: true } }, superTypes: [] }, Step: { name: Bs.$type, properties: { custom: { name: Bs.custom, optional: true }, dotKind: { name: Bs.dotKind, optional: true }, isBackward: { name: Bs.isBackward, defaultValue: false, optional: true }, kind: { name: Bs.kind, referenceType: Cs.$type, optional: true }, source: { name: Bs.source }, target: { name: Bs.target }, title: { name: Bs.title, optional: true } }, superTypes: [pa.$type, Vs.$type] }, StepOrSeries: { name: Vs.$type, properties: {}, superTypes: [Ws.$type] }, StepSeries: { name: Us.$type, properties: { custom: { name: Us.custom, optional: true }, dotKind: { name: Us.dotKind, optional: true }, kind: { name: Us.kind, referenceType: Cs.$type, optional: true }, source: { name: Us.source }, target: { name: Us.target }, title: { name: Us.title, optional: true } }, superTypes: [pa.$type, Vs.$type] }, StepStatement: { name: Ws.$type, properties: {}, superTypes: [] }, StepsBlock: { name: Hs.$type, properties: { steps: { name: Hs.steps, defaultValue: [] } }, superTypes: [] }, StrictFqnElementRef: { name: Gs.$type, properties: { el: { name: Gs.el, referenceType: qa.$type }, parent: { name: Gs.parent, optional: true } }, superTypes: [] }, StrictFqnRef: { name: Ks.$type, properties: { parent: { name: Ks.parent, optional: true }, value: { name: Ks.value, referenceType: fs8.$type } }, superTypes: [] }, StringProperty: { name: qs.$type, properties: {}, superTypes: [ha.$type] }, StyleProperty: { name: q12.$type, properties: {}, superTypes: [ha.$type] }, SubflowStep: { name: Js.$type, properties: { kind: { name: Js.kind }, steps: { name: Js.steps, defaultValue: [] }, title: { name: Js.title, optional: true } }, superTypes: [Hs.$type, Ws.$type] }, Tag: { name: Ys.$type, properties: { name: { name: Ys.name } }, superTypes: [] }, TagRef: { name: Xs.$type, properties: { tag: { name: Xs.tag, referenceType: Ys.$type } }, superTypes: [] }, Tags: { name: Zs.$type, properties: { prev: { name: Zs.prev, optional: true }, values: { name: Zs.values, defaultValue: [] } }, superTypes: [] }, TextSizeProperty: { name: Qs.$type, properties: { key: { name: Qs.key }, value: { name: Qs.value } }, superTypes: [As.$type, q12.$type] }, TryBlock: { name: $s.$type, properties: { steps: { name: $s.steps, defaultValue: [] }, title: { name: $s.title, optional: true } }, superTypes: [Hs.$type, ec.$type] }, TryStep: { name: ec.$type, properties: {}, superTypes: [Ws.$type] }, ViewOrderProperty: { name: tc.$type, properties: { key: { name: tc.key }, value: { name: tc.value } }, superTypes: [nc.$type] }, ViewProperty: { name: nc.$type, properties: {}, superTypes: [ha.$type, Wa.$type] }, ViewRef: { name: rc.$type, properties: { view: { name: rc.view, referenceType: Go.$type } }, superTypes: [] }, ViewRoutingProperty: { name: ic.$type, properties: { key: { name: ic.key }, value: { name: ic.value } }, superTypes: [nc.$type] }, ViewRule: { name: ac.$type, properties: {}, superTypes: [] }, ViewRuleAncestors: { name: oc.$type, properties: { key: { name: oc.key }, value: { name: oc.value, defaultValue: false } }, superTypes: [Fa.$type] }, ViewRuleAutoLayout: { name: sc.$type, properties: { direction: { name: sc.direction }, nodeSep: { name: sc.nodeSep, optional: true }, rankSep: { name: sc.rankSep, optional: true }, routing: { name: sc.routing, optional: true } }, superTypes: [Fa.$type, Ka.$type, ac.$type] }, ViewRuleGlobalPredicateRef: { name: cc2.$type, properties: { predicate: { name: cc2.predicate, referenceType: Oo.$type } }, superTypes: [ac.$type] }, ViewRuleGlobalStyle: { name: lc.$type, properties: { style: { name: lc.style, referenceType: Mo.$type } }, superTypes: [mc.$type] }, ViewRuleGroup: { name: uc.$type, properties: { groupRules: { name: uc.groupRules, defaultValue: [], optional: true }, props: { name: uc.props, defaultValue: [], optional: true }, title: { name: uc.title, optional: true } }, superTypes: [ac.$type] }, ViewRulePredicate: { name: dc.$type, properties: { exprs: { name: dc.exprs }, isInclude: { name: dc.isInclude, defaultValue: false, optional: true } }, superTypes: [ac.$type] }, ViewRuleRank: { name: fc.$type, properties: { targets: { name: fc.targets }, value: { name: fc.value, optional: true } }, superTypes: [ac.$type] }, ViewRuleStyle: { name: pc.$type, properties: { props: { name: pc.props, defaultValue: [], optional: true }, targets: { name: pc.targets } }, superTypes: [mc.$type] }, ViewRuleStyleOrGlobalRef: { name: mc.$type, properties: {}, superTypes: [Ka.$type, ac.$type] }, ViewStringProperty: { name: hc.$type, properties: { key: { name: hc.key }, value: { name: hc.value } }, superTypes: [qs.$type, nc.$type] }, WhereBinaryExpression: { name: gc.$type, properties: { left: { name: gc.left }, operator: { name: gc.operator }, right: { name: gc.right } }, superTypes: [vc.$type, Dc.$type] }, WhereElement: { name: _c.$type, properties: {}, superTypes: [vc.$type] }, WhereElementExpression: { name: vc.$type, properties: {}, superTypes: [Cc.$type] }, WhereElementKind: { name: yc.$type, properties: { not: { name: yc.not, defaultValue: false, optional: true }, operator: { name: yc.operator }, value: { name: yc.value, referenceType: Aa.$type } }, superTypes: [_c.$type, wc.$type] }, WhereElementMetadata: { name: bc.$type, properties: { key: { name: bc.key }, not: { name: bc.not, defaultValue: false, optional: true }, operator: { name: bc.operator, optional: true }, value: { name: bc.value, optional: true } }, superTypes: [_c.$type, Tc.$type] }, WhereElementNegation: { name: xc.$type, properties: { value: { name: xc.value } }, superTypes: [vc.$type] }, WhereElementTag: { name: Sc.$type, properties: { not: { name: Sc.not, defaultValue: false, optional: true }, operator: { name: Sc.operator }, value: { name: Sc.value } }, superTypes: [_c.$type, Fc.$type] }, WhereExpression: { name: Cc.$type, properties: {}, superTypes: [] }, WhereKindEqual: { name: wc.$type, properties: {}, superTypes: [] }, WhereMetadataEqual: { name: Tc.$type, properties: {}, superTypes: [] }, WhereRelation: { name: Ec.$type, properties: {}, superTypes: [Dc.$type] }, WhereRelationExpression: { name: Dc.$type, properties: {}, superTypes: [Cc.$type] }, WhereRelationKind: { name: Oc.$type, properties: { not: { name: Oc.not, defaultValue: false, optional: true }, operator: { name: Oc.operator }, value: { name: Oc.value, referenceType: Cs.$type } }, superTypes: [wc.$type, Ec.$type] }, WhereRelationMetadata: { name: kc.$type, properties: { key: { name: kc.key }, not: { name: kc.not, defaultValue: false, optional: true }, operator: { name: kc.operator, optional: true }, value: { name: kc.value, optional: true } }, superTypes: [Tc.$type, Ec.$type] }, WhereRelationNegation: { name: Ac.$type, properties: { value: { name: Ac.value } }, superTypes: [Dc.$type] }, WhereRelationParticipantKind: { name: jc.$type, properties: { not: { name: jc.not, defaultValue: false, optional: true }, operator: { name: jc.operator }, participant: { name: jc.participant }, value: { name: jc.value, referenceType: Aa.$type } }, superTypes: [wc.$type, Ec.$type] }, WhereRelationParticipantMetadata: { name: Mc.$type, properties: { key: { name: Mc.key }, not: { name: Mc.not, defaultValue: false, optional: true }, operator: { name: Mc.operator, optional: true }, participant: { name: Mc.participant }, value: { name: Mc.value, optional: true } }, superTypes: [Tc.$type, Ec.$type] }, WhereRelationParticipantTag: { name: Nc.$type, properties: { not: { name: Nc.not, defaultValue: false, optional: true }, operator: { name: Nc.operator }, participant: { name: Nc.participant }, value: { name: Nc.value } }, superTypes: [Ec.$type, Fc.$type] }, WhereRelationTag: { name: Pc.$type, properties: { not: { name: Pc.not, defaultValue: false, optional: true }, operator: { name: Pc.operator }, value: { name: Pc.value } }, superTypes: [Ec.$type, Fc.$type] }, WhereTagEqual: { name: Fc.$type, properties: {}, superTypes: [] }, WildcardExpression: { name: Ic.$type, properties: { isWildcard: { name: Ic.isWildcard, defaultValue: false } }, superTypes: [vo.$type] } };
 };
 var J12 = new LikeC4AstReflection();
 var Lc;
@@ -97539,7 +97644,7 @@ var Yc = class ProjectsManager extends ADisposable {
         this.#n = void 0;
         return;
       }
-      let t20 = t$31(e17, n$29(e$2), t$14((e18) => (e18 = normalizeWindowsDrivePath(e18), !isAbsolute(e18) && !e18.startsWith(`**`) && (e18 = joinURL(`**`, e18)), e18)));
+      let t20 = t$31(e17, n$29(e$2), t$14((e18) => (e18 = normalizeWindowsDrivePath(e18), !isAbsolute2(e18) && !e18.startsWith(`**`) && (e18 = joinURL(`**`, e18)), e18)));
       if (!t$29(t20, 1)) {
         this.#n = void 0;
         return;
@@ -102718,10 +102823,61 @@ function union3(base, next, diff2) {
   return m19;
 }
 
+// src/model/insights.ts
+import * as fs9 from "node:fs";
+import * as path9 from "node:path";
+var INSIGHTS_PATH = ".vibeblocks/insights.json";
+var fileAt = (root4) => path9.join(root4, INSIGHTS_PATH);
+var validId = (s23) => typeof s23 === "string" && s23.length > 0 && s23.length <= 150 && !/[\x00-\x1f]/.test(s23);
+function readMapInsights(root4) {
+  try {
+    const p18 = fileAt(root4);
+    if (fs9.statSync(p18).size > 32e3) return [];
+    const data = JSON.parse(fs9.readFileSync(p18, "utf8"));
+    if (!Array.isArray(data)) return [];
+    return data.slice(0, 8).filter((r26) => !!r26 && typeof r26 === "object" && validId(r26.id) && typeof r26.title === "string" && r26.title.length <= 100 && typeof r26.detail === "string" && r26.detail.length <= 800 && !!r26.target && ["node", "edge"].includes(r26.target.type) && validId(r26.target.id));
+  } catch {
+    return [];
+  }
+}
+function writeMapInsights(root4, model, views, input2) {
+  if (!Array.isArray(input2) || input2.length > 8) return { saved: false, error: "Provide up to 8 insights." };
+  const ids = /* @__PURE__ */ new Set([model.system.id, ...model.people.map((p19) => p19.id), ...model.externals.map((e17) => e17.id), ...model.containers.flatMap((c21) => [c21.id, ...c21.components.map((k15) => k15.id)])]);
+  const edgeIds = new Set(views.flatMap((v16) => v16.edges.map((e17) => e17.id)));
+  const valid = [];
+  for (const [i26, r26] of input2.entries()) {
+    if (!r26 || typeof r26 !== "object" || !r26.target || !["node", "edge"].includes(r26.target.type) || !validId(r26.target.id))
+      return { saved: false, error: `Insight ${i26 + 1} needs a valid target {type: node|edge, id}.` };
+    const targetId = r26.target.id;
+    if (!(r26.target.type === "node" ? ids : edgeIds).has(targetId))
+      return { saved: false, error: `Insight ${i26 + 1} points to ${targetId}, which is not in the current architecture. Use get_model/get_views first.` };
+    if (typeof r26.title !== "string" || !r26.title.trim() || r26.title.length > 100 || typeof r26.detail !== "string" || !r26.detail.trim() || r26.detail.length > 800)
+      return { saved: false, error: `Insight ${i26 + 1} needs a title (1-100 characters) and an explanation (1-800 characters).` };
+    valid.push({ id: `review-${i26 + 1}`, title: r26.title.trim(), detail: r26.detail.trim(), target: { type: r26.target.type, id: targetId } });
+  }
+  const p18 = fileAt(root4);
+  fs9.mkdirSync(path9.dirname(p18), { recursive: true });
+  const temp2 = path9.join(path9.dirname(p18), `.insights-${process.pid}-${Date.now()}.tmp`);
+  try {
+    fs9.writeFileSync(temp2, JSON.stringify(valid, null, 2) + "\n", { flag: "wx" });
+    fs9.renameSync(temp2, p18);
+  } finally {
+    try {
+      fs9.rmSync(temp2, { force: true });
+    } catch {
+    }
+  }
+  return { saved: true, count: valid.length };
+}
+function clearMapInsights(root4) {
+  fs9.rmSync(fileAt(root4), { force: true });
+  return { cleared: true };
+}
+
 // src/service.ts
 function resolveRoot(p18) {
-  const root4 = path8.resolve(p18 || process.env.VIBEBLOCKS_ROOT || process.cwd());
-  if (!fs8.existsSync(root4) || !fs8.statSync(root4).isDirectory()) throw new Error(`"${root4}" is not a folder. Pass the project folder as "path".`);
+  const root4 = path10.resolve(p18 || process.env.VIBEBLOCKS_ROOT || process.cwd());
+  if (!fs10.existsSync(root4) || !fs10.statSync(root4).isDirectory()) throw new Error(`"${root4}" is not a folder. Pass the project folder as "path".`);
   return root4;
 }
 function getModel(root4) {
@@ -102733,7 +102889,7 @@ function getModel(root4) {
 function updateModel(root4, ops) {
   const l20 = loadModel(root4);
   if (l20 && !l20.model) return { saved: false, errors: l20.errors, note: "model.yaml is invalid; fix it by hand or delete it, then try again." };
-  const base = l20?.model ?? emptyModel(slug(path8.basename(root4)), path8.basename(root4));
+  const base = l20?.model ?? emptyModel(slug(path10.basename(root4)), path10.basename(root4));
   const r26 = applyOps(base, ops, repoReader(root4));
   if (r26.errors.length || !r26.model) return { saved: false, errors: r26.errors, note: "Nothing was saved. Fix every error and send the whole batch again." };
   saveModel(root4, r26.model);
@@ -102794,10 +102950,14 @@ async function getViews(root4) {
       const r26 = applyOps(l20.model, p18.ops, null);
       if (r26.model) proposed = { model: r26.model, summary: p18.summary };
     }
-    hit = { stamp, views: computeViews(l20.model, proposed).then((v16) => ({ ...v16, model: withFiles(root4, v16.model) })) };
+    hit = { stamp, views: computeViews(l20.model, proposed).then((v16) => ({ ...v16, model: withFiles(root4, v16.model), proposal: p18 && proposed ? { summary: proposed.summary, version: p18.created } : void 0 })) };
     cache.set(root4, hit);
   }
-  return hit.views;
+  const current2 = await hit.views;
+  const nodeIds = new Set(current2.views.flatMap((v16) => v16.nodes.map((n26) => n26.id)));
+  const edgeIds = new Set(current2.views.flatMap((v16) => v16.edges.map((e17) => e17.id)));
+  const insights = readMapInsights(root4).filter((i26) => (i26.target.type === "node" ? nodeIds : edgeIds).has(i26.target.id));
+  return { ...current2, insights };
 }
 function withFiles(root4, m19) {
   const out = structuredClone(m19);
@@ -102823,46 +102983,36 @@ async function mapSnapshot(root4, budget = 15e5) {
 }
 var codeKey = (file2, symbol2) => `${file2}#${symbol2 ?? ""}`;
 function readCode(root4, file2, symbol2) {
-  const text5 = repoReader(root4)(file2);
-  if (text5 === null) return { error: `No file ${file2} in this repo.` };
-  const lines2 = text5.split("\n");
-  let start2 = -1, end = -1;
-  if (symbol2) {
-    const decl = new RegExp(`\\b(class|function|const|let|var|def|interface|type|enum)\\s+${symbol2.replace(/[^\w$]/g, "")}\\b`);
-    start2 = lines2.findIndex((l20) => decl.test(l20));
-    if (start2 < 0) start2 = lines2.findIndex((l20) => new RegExp(`\\b${symbol2.replace(/[^\w$]/g, "")}\\b`).test(l20));
-    if (start2 >= 0) end = blockEnd(lines2, start2);
-  }
-  return { file: file2, text: text5, start: start2 + 1 || void 0, end: end >= 0 ? end + 1 : void 0 };
-}
-function blockEnd(lines2, start2) {
-  let depth = 0, opened2 = false;
-  for (let i26 = start2; i26 < lines2.length; i26++) {
-    for (const ch of lines2[i26].replace(/(['"`])(?:\\.|(?!\1).)*\1/g, "")) {
-      if (ch === "{") {
-        depth++;
-        opened2 = true;
-      } else if (ch === "}") depth--;
-    }
-    if (opened2 && depth <= 0) return i26;
-    if (!opened2 && i26 > start2 && /\S/.test(lines2[i26]) && !/^\s/.test(lines2[i26])) return i26 - 1;
-  }
-  return lines2.length - 1;
+  const text5 = sourceText(root4, file2);
+  if (text5 === null) return { file: file2, text: "", error: `The source file "${file2}" is missing or cannot be read. Check its location and update the map reference.` };
+  if (!symbol2) return { file: file2, text: text5 };
+  const start2 = findDeclarationLine(text5, symbol2);
+  if (start2 < 0) return { file: file2, text: text5, error: `The symbol "${symbol2}" is not declared in "${file2}". This reference needs updating.`, start: void 0, end: void 0 };
+  return { file: file2, text: text5, start: start2 + 1, end: declarationEnd(text5, start2) + 1 };
 }
 var slug = (s23) => s23.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "").replace(/^(\d)/, "s$1") || "system";
+async function setMapInsights(root4, items) {
+  const views = await getViews(root4);
+  if (!("model" in views)) return { saved: false, error: "Draw an architecture map first." };
+  return writeMapInsights(root4, views.model, views.views, items);
+}
 
 // src/browser.ts
 import { spawn as spawn3 } from "node:child_process";
 import { randomBytes, randomUUID } from "node:crypto";
+import * as fs11 from "node:fs";
+import * as path11 from "node:path";
+import { fileURLToPath as fileURLToPath2 } from "node:url";
 import * as http from "node:http";
 var TOOLS = {
   get_views: (root4) => getViews(root4),
+  clear_map_insights: (root4) => clearMapInsights(root4),
   read_code: (root4, a26) => readCode(root4, String(a26.file ?? ""), a26.symbol ? String(a26.symbol) : void 0)
 };
 var server = null;
 var roots = /* @__PURE__ */ new Map();
 function start(html3) {
-  return new Promise((resolve5, reject) => {
+  return new Promise((resolve7, reject) => {
     const s23 = http.createServer(async (req2, res) => {
       const port = s23.address().port;
       const url2 = new URL(req2.url ?? "/", `http://127.0.0.1:${port}`);
@@ -102894,7 +103044,7 @@ function start(html3) {
       }
     });
     s23.on("error", reject);
-    s23.listen(0, "127.0.0.1", () => resolve5(s23.address().port));
+    s23.listen(0, "127.0.0.1", () => resolve7(s23.address().port));
   });
 }
 async function openInBrowser(root4, html3, launch = true) {
@@ -102913,14 +103063,35 @@ async function openInBrowser(root4, html3, launch = true) {
   }
   return link2;
 }
-var CHAT_PROMPT = `You are the chat inside the VibeBlocks map: an interactive C4 diagram of this project, open in the user's browser. Messages often start with what the user selected on the map. Keep answers short and plain, for someone who may not be a programmer, and name the files you mean.
+var CHAT_PROMPT = `You are the chat inside the VibeBlocks map: an interactive C4 diagram of this project, open in the user's browser. Messages often start with what the user selected on the map. Keep answers short and plain, for someone who may not be a programmer, and name the files you mean. Make the diagram part of your explanations: use map-aware links in the form [[node:EXACT-ID|short label]] or [[edge:EXACT-ID|short label]]. First get real IDs from get_model/get_views, never guess IDs.
+Whenever your answer contains concrete repository improvement suggestions, architecture risks, or a multi-component walkthrough, call set_map_insights with 1-6 code-grounded actionable callouts on relevant existing nodes or edges BEFORE finishing your answer. The user does not need to request a separate review or click a button. Each callout creates a numbered clickable pin in this browser map; tell the user the pins are linked. If there is no meaningful diagram-grounded suggestion or explanation, leave existing annotations alone. Do not manufacture suggestions merely to fill the map. If a tool is unavailable, say annotations could not be saved rather than claiming you added them.
+
 You can change the project. For a new feature or a change to the structure (new parts, new connections), first call the VibeBlocks propose_change tool and stop: the user approves, modifies or rejects it on the map, and that comes back to you as a message. Once approved, implement it, then call apply_proposal. Small fixes inside one part you can just make. After any code change, keep the map current with update_model if the structure changed. You cannot ask the user for permission here: if a command is refused, say what you wanted to run so they can run it.`;
+function localPluginDir() {
+  const candidates = [
+    process.env.CLAUDE_PLUGIN_ROOT,
+    process.env.VIBEBLOCKS_PLUGIN_DIR,
+    path11.resolve(path11.dirname(fileURLToPath2(import.meta.url)), "..")
+    // plugin/server/mcp.mjs
+  ];
+  for (const candidate of candidates) {
+    if (candidate && fs11.existsSync(path11.join(candidate, ".claude-plugin", "plugin.json")) && fs11.existsSync(path11.join(candidate, ".mcp.json")))
+      return candidate;
+  }
+  return null;
+}
 var sessions = /* @__PURE__ */ new Set();
 function chat(root4, message, session, req2, res) {
   const id = session && sessions.has(session) ? session : randomUUID();
   const resume = sessions.has(id);
   const env = { ...process.env };
   delete env.CLAUDECODE;
+  const pluginDir = localPluginDir();
+  const toolNames = ["get_model", "get_views", "set_map_insights", "clear_map_insights", "propose_change", "apply_proposal", "discard_proposal", "show_map"];
+  const allowed = toolNames.flatMap((name) => [
+    `mcp__plugin_vibeblocks_vibeblocks__${name}`,
+    `mcp__vibeblocks__${name}`
+  ]);
   const args = [
     "-p",
     "--output-format",
@@ -102929,10 +103100,9 @@ function chat(root4, message, session, req2, res) {
     "--include-partial-messages",
     "--permission-mode",
     "acceptEdits",
-    // the VibeBlocks tools, under either name (installed as a plugin, or as a project MCP server)
+    ...pluginDir ? ["--plugin-dir", pluginDir] : [],
     "--allowedTools",
-    "mcp__plugin_vibeblocks_vibeblocks",
-    "mcp__vibeblocks",
+    ...allowed,
     "--append-system-prompt",
     CHAT_PROMPT,
     ...resume ? ["--resume", id] : ["--session-id", id]
@@ -102991,13 +103161,13 @@ function chat(root4, message, session, req2, res) {
 
 // src/vscode-link.ts
 import { spawn as spawn4 } from "node:child_process";
-import * as fs9 from "node:fs";
+import * as fs12 from "node:fs";
 import * as os2 from "node:os";
-import * as path9 from "node:path";
+import * as path12 from "node:path";
 var inVsCode = () => process.env.CLAUDE_CODE_ENTRYPOINT === "claude-vscode" || process.env.TERM_PROGRAM === "vscode";
 function extensionInstalled() {
   try {
-    return fs9.readdirSync(path9.join(os2.homedir(), ".vscode", "extensions")).some((d19) => d19.startsWith("vibeblocks.vibeblocks-"));
+    return fs12.readdirSync(path12.join(os2.homedir(), ".vscode", "extensions")).some((d19) => d19.startsWith("vibeblocks.vibeblocks-"));
   } catch {
     return false;
   }
@@ -103019,42 +103189,41 @@ var HELP = [
     lines: [
       { text: "The map has four levels: **Context** (the people who use the system and the outside services it talks to), **Containers** (the apps, servers and databases), **Components** (the parts of one container) and **Code**." },
       { text: "Click a box to select it. The panel shows what it is, the code behind it, and its arrows in and out." },
-      { text: "Double-click a box, or click the pill under it, to go one level deeper. **\u2190 Zoom out** or the breadcrumbs at the top take you back up." },
-      { text: "The **Click / Zoom** switch at the top picks what scrolling does." },
-      { text: "**Click** (the default): scroll or drag to move around and pinch to zoom; the level only changes when you double-click, use the pill, or **\u2190 Zoom out**." },
-      { text: "**Zoom**: scroll (two fingers, a mouse wheel, or a pinch) zooms where the pointer is. Zoom in until a box nearly fills the map, then keep going: a ring fills up and you move into it. Zooming out past the whole level does the same to go back up. Stop or turn back and the ring empties, so nothing changes by accident." },
-      { text: "In the code, scrolling scrolls the file; use **\u2190 Zoom out** (or, in Zoom mode, pinch out) to leave it." }
+      { text: "Double-click a box that has a deeper view to go one level deeper. **\u2190 Back a level** and the breadcrumbs at the top take you back up. Browser Back and Forward revisit previous levels." },
+      { text: "Normal mouse-wheel and two-finger scrolling **do not move or zoom the map**. The canvas is fixed by default. Use trackpad **pinch** (browsers deliver this as Ctrl + wheel), the **+ / \u2212** controls, or **Fit**. To deliberately drag the diagram, switch **Pan off** to **Pan on**. Double-click boxes to drill down; Tab and Enter work with the keyboard." },
+      { text: "Click **Fit** to restore the whole architecture. The toolbar has its own row above the drawing, so controls never cover components. Export **PNG** for this view or **PDF** for all views." },
+      { text: "At the code level, scrolling scrolls the source file. Use **\u2190 Back a level** to return to the map." }
     ]
   },
   {
     title: "Reading the diagram",
     lines: [
-      { text: "Arrows show what talks to what, labelled with what travels over them. Select an arrow to see every connection behind it." },
-      { text: "On a busy level the map zooms out and hides arrow labels. Click an arrow (or zoom in) to see its label; select a box and the panel lists all its arrows." },
-      { text: "**Dashed** boxes are outside services (like Stripe), or parts of a proposed change that is not built yet." },
-      { text: "Code is read-only on the map. To change it, ask Claude in the chat." }
+      { text: "Arrows show what talks to what. Hover over a box or arrow for a floating explanation; select it to inspect more details in the side panel. You can also Tab to arrows and press Enter." },
+      { text: "At overview scale, relationship labels are intentionally hidden so connections and blocks remain legible. **Zoom closer** to reveal labels where there is enough free space. Labels automatically hide when they would cover a node or another label. Select an arrow anytime to see its full meaning and source references in the side panel." },
+      { text: "Dashed borders identify external systems and proposed additions (with different border colors); solid orange borders indicate changes, and dotted red borders indicate planned removals. The side panel includes a plain-language legend. Relationship types are written as text instead of unexplained colored dots." },
+      { text: "The Code view and Open in browser viewer are read-only. To change source files, use your agent chat. Select a file link to inspect its exact source reference." }
     ]
   },
   {
     title: "Asking Claude",
     lines: [
-      { text: "With something selected, use **Why is this here?** or **Explain**, or type your own question and press **Send to chat**. It goes to Claude already pointing at what you selected.", only: "chat" },
-      { text: "Select something and use **Why is this here?**, **Explain**, or type a question or a change and press **Ask Claude**. The answer appears in the panel; drag the panel's edge to make it bigger. This chat runs on your own Claude Code login and can change the code: for anything bigger than a small fix, it draws the plan on the map first.", only: "browser" }
+      { text: "The agent chat is outside the map, in Claude Code. Select a box, then use **Why is this here?** or **Explain** to send its context. Ask Claude normally, such as **\u201CWhat should I improve in Acme Shop?\u201D**. When Claude gives code-grounded architecture suggestions, it attaches numbered pins to the live diagram automatically. No separate review command is required.", only: "chat" },
+      { text: "Ask a natural question in the map\u2019s chat, such as **\u201CWhere are the risky dependencies?\u201D**. Relevant Claude suggestions appear as numbered pins on the diagram, and linked terms in its replies jump to the relevant box or arrow. Ordinary chat answers still appear in the panel, and bigger edits require a proposal first.", only: "browser" }
     ]
   },
   {
     title: "Changing the code",
     lines: [
-      { text: "Ask Claude for a feature in the chat. Before writing code it draws the plan on the map as dashed boxes." },
-      { text: "**Approve** to have Claude build it, **Modify** to change the plan, or **Reject** to drop it. Nothing changes until you approve.", only: "chat" },
-      { text: "**Approve** to have Claude build it, **Modify** to change the plan, or **Reject** to drop it, here or in your Claude chat. The map updates on its own.", only: "browser" }
+      { text: "Ask the agent to propose a feature. The plan is drawn before source code changes. Review the colored change indicators and description before approving." },
+      { text: "**Approve** sends an implementation request to the agent, **Modify** opens a text field with a visible **Submit changes** button, and **Reject** asks for confirmation. The agent will separately report completion; sending a request is not completion.", only: "chat" },
+      { text: "**Approve**, **Modify** or **Reject** the current proposal in the bar above the map. Reject asks for confirmation, and Modify includes a **Submit changes** button. These are requests to the agent, not immediate code changes.", only: "browser" }
     ]
   },
   {
     title: "Where to open the map",
     lines: [
       { text: "**In the chat:** `/vibeblocks:map`. Use \u2922 to make it bigger, if your app offers it." },
-      { text: "**In a browser tab:** `/vibeblocks:open`, or **Open in browser** at the top of the map. The tab updates by itself while Claude is running and has its own chat; it stops when you quit Claude." },
+      { text: "**In a browser tab:** use `/vibeblocks:open`, or **Open in browser \xB7 viewer** at the top of the map. The Code view is read-only. The browser tab updates while the agent is running; its chat is in the right-hand panel." },
       { text: "**In a terminal or VS Code:** where the chat can't draw the map, `/vibeblocks:map` opens it in a browser tab for you." }
     ]
   },
@@ -103063,6 +103232,7 @@ var HELP = [
     lines: [
       { text: "`/vibeblocks:map`: draw this project's map (or show it, if it exists) in the chat." },
       { text: "`/vibeblocks:open`: open the map in a browser tab." },
+      { text: "`/vibeblocks:review`: optional shortcut for a focused architecture review. Ordinary chat questions can also trigger diagram-linked suggestions." },
       { text: "`/vibeblocks:help`: this guide." },
       { text: "To start a map over, delete the `.vibeblocks` folder in the project and run `/vibeblocks:map`." }
     ]
@@ -103079,11 +103249,11 @@ ${s23.lines.map((l20) => `- ${l20.text}`).join("\n")}`)].join("\n\n");
 
 // src/mcp/server.ts
 var UI_URI = "ui://vibeblocks/map.html";
-var here = path10.dirname(new URL(import.meta.url).pathname);
+var here = path13.dirname(fileURLToPath3(import.meta.url));
 function uiHtml() {
-  for (const p18 of [path10.join(here, "ui", "index.html"), path10.join(here, "..", "..", "dist", "ui", "index.html")]) {
+  for (const p18 of [path13.join(here, "ui", "index.html"), path13.join(here, "..", "..", "dist", "ui", "index.html")]) {
     try {
-      return fs10.readFileSync(p18, "utf8");
+      return fs13.readFileSync(p18, "utf8");
     } catch {
     }
   }
@@ -103095,7 +103265,7 @@ var OpsArg = external_exports.array(external_exports.record(external_exports.str
 ${OPS_REFERENCE}`);
 var server2 = new McpServer(
   { name: "vibeblocks", version: "0.1.0" },
-  { instructions: "VibeBlocks shows the project as an interactive C4 diagram in the conversation. Call show_map when the user asks about the project structure or architecture, or after you change the model. Before implementing a feature, call propose_change so the user can approve it on the diagram. Call get_guide before drawing or changing the model for the first time." }
+  { instructions: "VibeBlocks shows the project as an interactive C4 diagram in the conversation. Call show_map when the user asks about the project structure or architecture, or after you change the model. When the user chats normally about architectural improvements, design risks, or explanations of components and their interactions, answer normally AND call set_map_insights with 1-6 grounded callouts anchored to real component or edge IDs. The map updates automatically with numbered clickable suggestions; no special slash command is needed. Do not add annotations for unrelated questions or invent references. Before implementing a feature, call propose_change so the user can approve it on the diagram. Call get_guide before drawing or changing the model for the first time." }
 );
 function hostDrawsMap() {
   const pref = process.env.VIBEBLOCKS_BROWSER;
@@ -103182,6 +103352,21 @@ server2.registerTool("open_in_browser", {
   opened.add(root4);
   return json3({ opened: true, url: await openInBrowser(root4, uiHtml, launchBrowser()) });
 });
+server2.registerTool("set_map_insights", {
+  description: "Attach actionable review suggestions or explanation callouts to EXISTING architecture nodes/edges. Each insight gets a numbered pin on the live diagram. Use whenever you offer architecture-related improvements, component-level explanations, a walkthrough, design rationale, risks, or suggestions, even if the user asked in ordinary natural-language chat. No /review command is required. Use real IDs from get_model/get_views; do not invent targets. Replaces the previous insights; does not change code.",
+  inputSchema: { ...pathArg, items: external_exports.array(external_exports.object({
+    title: external_exports.string().min(1).max(100),
+    detail: external_exports.string().min(1).max(800),
+    target: external_exports.object({ type: external_exports.enum(["node", "edge"]), id: external_exports.string().min(1) })
+  })).max(8) }
+}, async (args) => {
+  const r26 = await setMapInsights(resolveRoot(args.path), args.items);
+  return json3(r26, !r26.saved);
+});
+server2.registerTool("clear_map_insights", {
+  description: "Remove the architecture review pins from the map (does not change project source).",
+  inputSchema: pathArg
+}, async (args) => json3(clearMapInsights(resolveRoot(args.path))));
 server2.registerTool(
   "get_help",
   { description: "The quick guide to using the VibeBlocks map (what the user can click, the commands, where to open it), as Markdown. Use for /vibeblocks:help or when the user asks how to use the map.", inputSchema: {} },

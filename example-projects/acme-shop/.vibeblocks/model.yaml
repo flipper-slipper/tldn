@@ -1,0 +1,179 @@
+# VibeBlocks C4 model. Edited by your agent through VibeBlocks; commit it with the code.
+version: 1
+system:
+  id: acme-shop
+  name: Acme Shop
+  description: An online shop where customers sign in, fill a cart and pay for orders.
+people:
+  - id: customer
+    name: Customer
+    description: Signs in, builds a cart and checks out.
+externals:
+  - id: stripe
+    name: Stripe
+    description: Charges and refunds customers' payments.
+    technology: Stripe API
+  - id: sendgrid
+    name: SendGrid
+    description: Sends password-reset emails.
+    technology: SendGrid API
+containers:
+  - id: web
+    name: Web Shop
+    type: web-app
+    description: The browser app customers use to sign in and check out.
+    technology: React, Vite
+    path: web
+    components:
+      - id: sign-in-screen
+        name: Sign-in screen
+        description: Shows the login form and keeps the session token.
+        code:
+          - file: web/App.tsx
+            symbol: App
+          - file: web/App.tsx
+            symbol: LoginForm
+          - file: web/main.tsx
+      - id: cart-checkout
+        name: Cart & checkout
+        description: Shows cart items and total and places the order.
+        code:
+          - file: web/Cart.tsx
+            symbol: Cart
+  - id: api
+    name: Shop API
+    type: api
+    description: Handles sign-in, orders and payments.
+    technology: Node.js, Express
+    path: api
+    components:
+      - id: api-routes
+        name: API routes
+        description: Exposes the HTTP endpoints and hands each request to the right service.
+        code:
+          - file: api/index.ts
+      - id: login-sessions
+        name: Login & sessions
+        description: Checks passwords, issues session tokens and emails password-reset links.
+        code:
+          - file: api/auth.ts
+            symbol: AuthController
+          - file: api/lib/mail.ts
+            symbol: sendEmail
+      - id: user-accounts
+        name: User accounts
+        description: Looks up and saves user accounts.
+        code:
+          - file: api/users.ts
+            symbol: UserRepository
+          - file: api/db.ts
+            symbol: db
+      - id: orders
+        name: Orders
+        description: Totals the cart, charges it and records or cancels the order.
+        code:
+          - file: api/orders.ts
+            symbol: OrderService
+      - id: payments
+        name: Payments
+        description: Charges and refunds order totals.
+        code:
+          - file: api/payments.ts
+            symbol: PaymentClient
+  - id: database
+    name: Shop Database
+    type: database
+    description: Holds users, products and orders.
+    technology: PostgreSQL
+    path: db
+    components: []
+relationships:
+  - from: customer
+    to: sign-in-screen
+    kind: uses
+    description: signs in
+  - from: customer
+    to: cart-checkout
+    kind: uses
+    description: checks out
+  - from: sign-in-screen
+    to: cart-checkout
+    kind: internal
+    description: opens cart with session token
+    evidence:
+      - file: web/App.tsx
+        symbol: App
+  - from: sign-in-screen
+    to: api-routes
+    kind: request
+    description: logs in
+    technology: POST /api/login
+    evidence:
+      - file: web/App.tsx
+        symbol: LoginForm
+  - from: cart-checkout
+    to: api-routes
+    kind: request
+    description: places order
+    technology: POST /api/orders
+    evidence:
+      - file: web/Cart.tsx
+        symbol: Cart
+  - from: api-routes
+    to: login-sessions
+    kind: internal
+    description: login, logout, password reset
+    evidence:
+      - file: api/index.ts
+  - from: api-routes
+    to: orders
+    kind: internal
+    description: create and cancel orders
+    evidence:
+      - file: api/index.ts
+  - from: login-sessions
+    to: user-accounts
+    kind: internal
+    description: finds user by email
+    evidence:
+      - file: api/auth.ts
+        symbol: AuthController
+  - from: login-sessions
+    to: sendgrid
+    kind: external
+    description: sends reset email
+    technology: HTTPS
+    evidence:
+      - file: api/lib/mail.ts
+        symbol: sendEmail
+  - from: user-accounts
+    to: database
+    kind: data
+    description: reads and writes users
+    technology: SQL
+    evidence:
+      - file: api/users.ts
+        symbol: UserRepository
+  - from: orders
+    to: payments
+    kind: internal
+    description: charges or refunds total
+    evidence:
+      - file: api/orders.ts
+        symbol: OrderService
+  - from: orders
+    to: database
+    kind: data
+    description: inserts and cancels orders
+    technology: SQL
+    evidence:
+      - file: api/orders.ts
+        symbol: OrderService
+  - from: payments
+    to: stripe
+    kind: external
+    description: creates payment intents and refunds
+    technology: HTTPS
+    evidence:
+      - file: api/payments.ts
+        symbol: PaymentClient

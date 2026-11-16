@@ -1,0 +1,47 @@
+[
+  {
+    "id": "review-1",
+    "title": "Password-reset tokens are guessable",
+    "detail": "api/auth.ts createResetToken builds the token as `${userId}.${Date.now()}`. It is predictable and never stored, so it can't be checked or expired. Generate a random token, store a hash of it with an expiry, and check it on reset.",
+    "target": {
+      "type": "node",
+      "id": "sendgrid"
+    }
+  },
+  {
+    "id": "review-2",
+    "title": "Orders trust the client for user and prices",
+    "detail": "api/index.ts:13 takes userId from the request body and ignores the session token. Cart.tsx never sends userId, so orders are saved with no user. orders.ts:25 also totals prices sent by the browser, so a customer can set their own price. Find the user from the session token and look up prices in the products table.",
+    "target": {
+      "type": "node",
+      "id": "cart-checkout"
+    }
+  },
+  {
+    "id": "review-3",
+    "title": "Anyone can cancel and refund any order",
+    "detail": "DELETE /api/orders/:id (index.ts:14) has no auth check. cancelOrder (orders.ts:17) doesn't check ownership or current status, so the same order can be refunded more than once, and an unknown id crashes on rows[0]. Require a session, check the order belongs to that user, and only cancel orders still marked 'paid'.",
+    "target": {
+      "type": "node",
+      "id": "orders"
+    }
+  },
+  {
+    "id": "review-4",
+    "title": "Customer is charged before the order is saved",
+    "detail": "orders.ts:12-13 charges Stripe first and inserts the order afterwards. If the insert fails, the customer pays and no order exists. Insert a 'pending' order first, then charge (with an idempotency key), then mark it paid, or refund if anything fails.",
+    "target": {
+      "type": "node",
+      "id": "payments"
+    }
+  },
+  {
+    "id": "review-5",
+    "title": "Sessions in memory, no error handling",
+    "detail": "auth.ts keeps sessions in a Map, so every restart logs everyone out and you can't run more than one server. The async routes in index.ts have no try/catch, so a failed Stripe or DB call leaves the request hanging. Missing STRIPE_KEY/SENDGRID_KEY fall back to '' with no warning. Fix: store sessions in the DB, add an error middleware, and stop at startup if a key is missing.",
+    "target": {
+      "type": "node",
+      "id": "api-routes"
+    }
+  }
+]

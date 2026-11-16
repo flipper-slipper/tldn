@@ -11,4 +11,8 @@ export class UserRepository {
   async save(user: User) {
     await db.query('insert into users (id, email, password_hash) values ($1, $2, $3)', [user.id, user.email, user.password_hash])
   }
+
+  async updatePasswordHash(id: string, passwordHash: string) {
+    await db.query('update users set password_hash = $1 where id = $2', [passwordHash, id])
+  }
 }

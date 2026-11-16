@@ -50,6 +50,12 @@ Example batch for a made-up app (shape only; a real first batch has every elemen
 - Every box has at least one arrow. Small helpers (a db connection, a logger, utils) are not components: put their files in the code of the component that uses them.
 - Every source file is on the map: in some component's code, or under a data store's "path". Tests, configs and generated files are ignored.
 
+## Diagram-linked explanations and reviews
+- When the user asks how the repo could be improved, for architecture review, or to explain a flow, inspect the code and call set_map_insights with 2-6 concise insights targeting real node ids (or edge ids from get_views). This saves numbered callouts that appear on the open map automatically. Do NOT modify code just to produce review insights.
+- Each insight has { title, detail, target: {type: "node" | "edge", id: "actual-map-id"} }. Ground the detail in source; avoid generic advice and unverified claims.
+- In chat prose, refer to actual map locations with [[node:actual-id|human readable link]] or [[edge:actual-id|human readable link]], rather than only listing text suggestions. The browser's own chat renders these links as clickable map navigation.
+- If discussing architecture changes before code edits, still use propose_change: review insights do not authorize implementation.
+
 ## Workflow
 - First time: read the code, then one update_model call with all ops (set_system, add_person, add_external, add_container, add_component, add_relationship). Fix every error and call again.
 - Then read what update_model returns: fix its warnings with small update ops, and check "map" (the diagram in plain lines) against the code you read.

@@ -6,19 +6,20 @@
 // (Claude Code starts servers in the project folder).
 import * as fs from 'node:fs';
 import * as path from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
 import { StdioServerTransport } from '@modelcontextprotocol/sdk/server/stdio.js';
 import { getUiCapability, registerAppResource, registerAppTool, RESOURCE_MIME_TYPE } from '@modelcontextprotocol/ext-apps/server';
 import { z } from 'zod';
 import { GUIDE } from '../guide';
-import { applyProposal, discardProposal, getModel, getViews, mapSnapshot, mapSummary, proposeChange, readCode, resolveRoot, updateModel } from '../service';
+import { applyProposal, discardProposal, getModel, getViews, mapSnapshot, mapSummary, proposeChange, readCode, resolveRoot, setMapInsights, clearMapInsights, updateModel } from '../service';
 import { OPS_REFERENCE } from '../model/ops';
 import { openInBrowser } from '../browser';
 import { openInVsCode } from '../vscode-link';
 import { helpMarkdown } from '../help';
 
 const UI_URI = 'ui://vibeblocks/map.html';
-const here = path.dirname(new URL(import.meta.url).pathname);
+const here = path.dirname(fileURLToPath(import.meta.url));
 
 function uiHtml(): string {
   for (const p of [path.join(here, 'ui', 'index.html'), path.join(here, '..', '..', 'dist', 'ui', 'index.html')]) {
@@ -33,7 +34,7 @@ const OpsArg = z.array(z.record(z.string(), z.any())).describe(`Operations, each
 
 const server = new McpServer(
   { name: 'vibeblocks', version: '0.1.0' },
-  { instructions: 'VibeBlocks shows the project as an interactive C4 diagram in the conversation. Call show_map when the user asks about the project structure or architecture, or after you change the model. Before implementing a feature, call propose_change so the user can approve it on the diagram. Call get_guide before drawing or changing the model for the first time.' },
+  { instructions: 'VibeBlocks shows the project as an interactive C4 diagram in the conversation. Call show_map when the user asks about the project structure or architecture, or after you change the model. When the user chats normally about architectural improvements, design risks, or explanations of components and their interactions, answer normally AND call set_map_insights with 1-6 grounded callouts anchored to real component or edge IDs. The map updates automatically with numbered clickable suggestions; no special slash command is needed. Do not add annotations for unrelated questions or invent references. Before implementing a feature, call propose_change so the user can approve it on the diagram. Call get_guide before drawing or changing the model for the first time.' },
 );
 
 /** Can the host draw the map in the conversation? VIBEBLOCKS_BROWSER=always|never overrides. */
@@ -109,6 +110,18 @@ server.registerTool('open_in_browser', {
   opened.add(root);
   return json({ opened: true, url: await openInBrowser(root, uiHtml, launchBrowser()) });
 });
+
+server.registerTool('set_map_insights', {
+  description: 'Attach actionable review suggestions or explanation callouts to EXISTING architecture nodes/edges. Each insight gets a numbered pin on the live diagram. Use whenever you offer architecture-related improvements, component-level explanations, a walkthrough, design rationale, risks, or suggestions, even if the user asked in ordinary natural-language chat. No /review command is required. Use real IDs from get_model/get_views; do not invent targets. Replaces the previous insights; does not change code.',
+  inputSchema: { ...pathArg, items: z.array(z.object({
+    title: z.string().min(1).max(100), detail: z.string().min(1).max(800),
+    target: z.object({ type: z.enum(['node','edge']), id: z.string().min(1) })
+  })).max(8) },
+}, async (args) => { const r = await setMapInsights(resolveRoot(args.path), args.items); return json(r, !r.saved); });
+
+server.registerTool('clear_map_insights', {
+  description: 'Remove the architecture review pins from the map (does not change project source).', inputSchema: pathArg,
+}, async (args) => json(clearMapInsights(resolveRoot(args.path))));
 
 server.registerTool('get_help', { description: 'The quick guide to using the VibeBlocks map (what the user can click, the commands, where to open it), as Markdown. Use for /vibeblocks:help or when the user asks how to use the map.', inputSchema: {} },
   async () => ({ content: [{ type: 'text' as const, text: helpMarkdown() }] }));

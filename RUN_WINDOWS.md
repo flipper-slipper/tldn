@@ -1,3 +1,7 @@
+> **Chat-driven follow-up:** Run `RUN_CLAUDE_LOCAL.cmd` and then ask Claude normal architecture questions. See `CHAT_DRIVEN_MAP_REVIEW.md` for exact CLI usage, behavior, and limitations.
+
+> **Production-layout review:** Read `PRODUCTION_LAYOUT_REVIEW.md`. From this folder run `RUN_CLAUDE_LOCAL.cmd` to rebuild and open Acme Shop with the local plugin; this does not publish to GitHub.
+
 # VibeBlocks 0.4.0: Windows run guide
 
 1. Install Node.js **22.22.3 or newer** from https://nodejs.org if necessary.

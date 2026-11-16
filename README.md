@@ -1,3 +1,7 @@
+> **Chat-driven follow-up:** Ask Claude normally, such as "What should I improve in Acme Shop?". Map-aware suggestions are designed to appear as numbered diagram pins without a separate review command. See `CHAT_DRIVEN_MAP_REVIEW.md`.
+
+> **Production-layout review:** Read `PRODUCTION_LAYOUT_REVIEW.md` for the fixed canvas, progressive connection labels, nonoverlapping toolbar, and named relation types. Launch the locally rebuilt plugin with `RUN_CLAUDE_LOCAL.cmd`. Older scrolling instructions below describe earlier versions.
+
 # VibeBlocks: evaluator guide
 
 **How might we use interactive code abstractions to help vibe coders more easily modify AI-generated
