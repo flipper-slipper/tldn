@@ -27,7 +27,7 @@ export function sourceText(root: string, file: string): string | null {
 }
 
 /** Mask strings and comments before looking for a declaration. The result is deliberately conservative. */
-function cleanLines(text: string): string[] {
+export function cleanLines(text: string): string[] {
   let block = false;
   return text.split('\n').map((line) => {
     let out = '', quote = '', escaped = false;

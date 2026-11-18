@@ -4,7 +4,7 @@ import * as path from 'node:path';
 import { Model, emptyModel } from './model/schema';
 import { applyOps } from './model/ops';
 import { repoReader } from './model/validate';
-import { coverage, coverageWarning, expandRef } from './model/coverage';
+import { coverage, coverageWarning, expandRef, lineCoverage } from './model/coverage';
 import { readback } from './model/readback';
 import { sourceText, findDeclarationLine, declarationEnd } from './model/source';
 import { loadModel, loadProposal, saveModel, saveProposal } from './model/store';
@@ -103,7 +103,10 @@ export async function getViews(root: string): Promise<Views & { errors?: unknown
   const nodeIds = new Set(current.views.flatMap((v) => v.nodes.map((n) => n.id)));
   const edgeIds = new Set(current.views.flatMap((v) => v.edges.map((e) => e.id)));
   const insights = readMapInsights(root).filter((i) => (i.target.type === 'node' ? nodeIds : edgeIds).has(i.target.id));
-  return { ...current, insights };
+  // Not cached with the views: the code can change while the model stays the same.
+  let cov: ReturnType<typeof lineCoverage> | undefined;
+  try { cov = lineCoverage(root, l.model); } catch { cov = undefined; }
+  return { ...current, insights, coverage: cov };
 }
 
 /** The model the map gets: folder refs ("dir/") replaced by the files in them, so the Code level can open each one. */

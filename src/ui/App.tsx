@@ -53,8 +53,13 @@ export function MapApp({ host }: { host: Host }) {
   useEffect(() => { settle.current = Date.now() + 600; pinch.current = 0; }, [viewId, code]);
 
   // A pinch arrives as ctrl+wheel; without this the browser zooms the whole page instead of the map.
+  // Scrolling over the diagram zooms the map, so it must not reach the page as well (Safari would
+  // bounce the whole page). Scrolling the code view and the side panel still works.
   useEffect(() => {
-    const stop = (e: WheelEvent) => { if (e.ctrlKey && (e.target as Element | null)?.closest?.('.stage')) e.preventDefault(); };
+    const stop = (e: WheelEvent) => {
+      const at = e.target as Element | null;
+      if ((e.ctrlKey && at?.closest?.('.stage')) || at?.closest?.('.canvas')) e.preventDefault();
+    };
     window.addEventListener('wheel', stop, { passive: false });
     return () => window.removeEventListener('wheel', stop);
   }, []);
@@ -232,8 +237,11 @@ export function MapApp({ host }: { host: Host }) {
           <h1>{comp ? `${comp.component.name} · ${comp.component.code[code!.ref]?.file ?? 'Code'}` : view.title}</h1>
         </div>
         <div className="right">
+          {data.coverage && data.coverage.lines > 0 && <span className="chip" title={`${data.coverage.mapped} of ${data.coverage.lines} lines of code are pointed at by a box on the map`}>
+            {Math.floor((data.coverage.mapped / data.coverage.lines) * 100)}% of code on map
+          </span>}
           <span className="chip">Level {level} of 4 · {LEVEL_NAME[level]}</span>
-          <span className="chip gesture-hint" title="Wheel scrolling stays fixed. Pinch to zoom, or use the explicit zoom buttons.">{panEnabled ? 'Pan enabled · Pinch to zoom' : 'Fixed map · Pinch to zoom'}</span>
+          <span className="chip gesture-hint" title="Scroll with two fingers over the map to zoom, or use the zoom buttons.">{panEnabled ? 'Pan enabled · Scroll to zoom' : 'Scroll to zoom'}</span>
           {host.openInBrowser && <button className="btn sm" title="Opens a read-only code and architecture viewer; change the source through your agent" onClick={() => host.openInBrowser!()}>Open in browser · viewer</button>}
           {host.canExpand && <button className="btn sm" title="Bigger" onClick={() => host.expand()}>⤢</button>}
           <button className="btn sm" title="How to use the map" aria-expanded={help} onClick={() => setHelp(!help)}>Help</button>
@@ -248,7 +256,7 @@ export function MapApp({ host }: { host: Host }) {
           <div className="stage-toolbar" role="toolbar" aria-label="Map navigation and export">
             <div className="stage-toolbar-info">
               <span className="map-eyebrow">Architecture explorer</span>
-              <span className="map-instruction">{comp ? 'Read-only source · edit through Claude' : 'Click to highlight · open Details for more · pinch to zoom.'}</span>
+              <span className="map-instruction">{comp ? 'Read-only source · edit through Claude' : 'Click to highlight · open Details for more · scroll to zoom.'}</span>
             </div>
             <div className="map-tools">
               {(view.level !== 'context' || comp) && <button className="btn sm" onClick={zoomOut} title="Return to the previous architecture level">← Back a level</button>}
@@ -256,7 +264,7 @@ export function MapApp({ host }: { host: Host }) {
                 <button className="btn sm" onClick={() => setZoomAction((a) => ({ direction: -1, seq: (a?.seq ?? 0) + 1 }))} aria-label="Zoom map out" title="Zoom out">−</button>
                 <button className="btn sm" onClick={() => setZoomAction((a) => ({ direction: 1, seq: (a?.seq ?? 0) + 1 }))} aria-label="Zoom map in" title="Zoom in">+</button>
                 <button className="btn sm" onClick={() => setFitTick((n) => n + 1)} title="Fit the full diagram into the available space">Fit</button>
-                <button className={`btn sm ${panEnabled ? 'toggle-active' : ''}`} aria-pressed={panEnabled} onClick={() => setPanEnabled((v) => !v)} title="Allow click-and-drag movement; normal scrolling never moves the map">{panEnabled ? 'Pan on' : 'Pan off'}</button>
+                <button className={`btn sm ${panEnabled ? 'toggle-active' : ''}`} aria-pressed={panEnabled} onClick={() => setPanEnabled((v) => !v)} title="Allow click-and-drag movement; scrolling zooms the map">{panEnabled ? 'Pan on' : 'Pan off'}</button>
               </>}
               <span className="map-tools-divider" aria-hidden="true" />
               <button className="btn sm" disabled={exporting} onClick={() => void runExport('png')} title="Save current architecture diagram as a PNG image">PNG</button>
@@ -444,13 +452,15 @@ function Diagram({ view, sel, setSel, open, up, settling, fitTick, zoomAction, p
   const onWheel = (e: React.WheelEvent) => {
     const r = box.current!.getBoundingClientRect();
     const px = e.clientX - r.left, py = e.clientY - r.top;
-    // Normal vertical/horizontal mouse-wheel and two-finger scrolling only pan. Browsers commonly
-    // encode a trackpad pinch as ctrl+wheel; only that gesture zooms the diagram. Ctrl+wheel on a
-    // physical mouse is indistinguishable from pinch at the Web API level.
-    // Native wheel / two-finger scrolling is deliberately inert: the diagram stays in place.
-    if (!e.ctrlKey) { setHover(null); return; }
+    // Two-finger scrolling (or a mouse wheel) zooms around the pointer, and so does a pinch, which
+    // most browsers send as ctrl+wheel. Mostly-sideways scrolls are ignored.
+    setHover(null);
+    if (!e.ctrlKey && Math.abs(e.deltaX) > Math.abs(e.deltaY)) return;
+    pinchBy(Math.max(-60, Math.min(60, e.deltaY)) * 0.01, px, py);
+  };
+  /** Zoom by a pinch step around (px, py): dy < 0 zooms in, and the scale changes by e^-dy. */
+  const pinchBy = (dy: number, px: number, py: number) => {
     if (settling()) return;
-    const dy = Math.max(-60, Math.min(60, e.deltaY)) * 0.01;
     let s = Math.min(MAX_ZOOM, Math.max(0.15, g.s * Math.exp(-dy)));
     // Zoom into a box until it nearly fills the map, then keep going: it opens. Same going up.
     if (dy < 0) {
@@ -467,7 +477,29 @@ function Diagram({ view, sel, setSel, open, up, settling, fitTick, zoomAction, p
     } else if (push.current) { push.current = null; setGauge(null); }
     zoomCam(s, px, py);
   };
-  const nodes = [...view.nodes].sort((a, b) => Number(b.frame) - Number(a.frame));
+  // Safari doesn't send a trackpad pinch as ctrl+wheel like other browsers: it sends its own
+  // gesture events, with the scale so far. Feed each change into the same pinch step.
+  const pinchRef = useRef(pinchBy);
+  pinchRef.current = pinchBy;
+  useEffect(() => {
+    const el = box.current!;
+    let last = 1;
+    const start = (e: Event) => { e.preventDefault(); last = 1; };
+    const change = (e: Event) => {
+      e.preventDefault();
+      const ge = e as Event & { scale: number; clientX: number; clientY: number };
+      if (!ge.scale || !last) return;
+      const r = el.getBoundingClientRect();
+      const dy = -Math.log(ge.scale / last);
+      last = ge.scale;
+      pinchRef.current(Math.max(-0.6, Math.min(0.6, dy)), ge.clientX - r.left, ge.clientY - r.top);
+    };
+    el.addEventListener('gesturestart', start);
+    el.addEventListener('gesturechange', change);
+    el.addEventListener('gestureend', start);
+    return () => { el.removeEventListener('gesturestart', start); el.removeEventListener('gesturechange', change); el.removeEventListener('gestureend', start); };
+  }, []);
+  const nodes =[...view.nodes].sort((a, b) => Number(b.frame) - Number(a.frame));
   const lines = useMemo(() => routeEdges(view), [view]);
   const related = (e: ViewEdge) => sel && (sel.type === 'edge' ? sel.id === e.id : e.from === sel.id || e.to === sel.id);
   const labelPositions = useMemo(() => {

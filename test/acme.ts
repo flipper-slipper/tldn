@@ -10,7 +10,7 @@ export const ACME_OPS = [
   { op: 'add_container', id: 'web', name: 'Web App', type: 'web-app', technology: 'React', path: 'web', description: 'Storefront where shoppers sign in, fill a cart and check out.' },
   { op: 'add_container', id: 'api', name: 'API Service', type: 'api', technology: 'Node.js · Express', path: 'api', description: 'Handles sign-in, orders and payments for the storefront.' },
   { op: 'add_container', id: 'db', name: 'Database', type: 'database', technology: 'Postgres', path: 'db', description: 'Stores users, products and orders.' },
-  { op: 'add_component', container: 'web', id: 'sign-in', name: 'Sign-in', technology: 'React', description: 'Lets a shopper sign in before shopping.', code: [ref('web/App.tsx', 'LoginForm'), ref('web/App.tsx', 'App')] },
+  { op: 'add_component', container: 'web', id: 'sign-in', name: 'Sign-in', technology: 'React', description: 'Lets a shopper sign in before shopping.', code: [ref('web/App.tsx', 'LoginForm'), ref('web/App.tsx', 'App'), ref('web/main.tsx')] },
   { op: 'add_component', container: 'web', id: 'cart-checkout', name: 'Cart & checkout', technology: 'React', description: 'Shows what is in the cart and places the order.', code: [ref('web/Cart.tsx', 'Cart')] },
   { op: 'add_component', container: 'api', id: 'login-sessions', name: 'Login & sessions', description: 'Checks passwords, keeps sessions and sends password-reset links.', code: [ref('api/auth.ts', 'AuthController')] },
   { op: 'add_component', container: 'api', id: 'orders', name: 'Orders', description: 'Turns a cart into a paid order and cancels orders with a refund.', code: [ref('api/orders.ts', 'OrderService'), ref('api/index.ts')] },

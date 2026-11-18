@@ -295,7 +295,7 @@ body.resizing { cursor: col-resize; user-select: none; }
 @media (max-width: 800px) { .gesture-hint { display: none; } .map-tools { left: 8px; right: 8px; top: 8px; justify-content: flex-end; } .insight-popover { top: 65px; } .stage .zoomout { top: 62px; } .canvas .hover-description { width: 225px; } }
 
 /* Review-ready architecture workspace: keep canvas tools outside the drawing. */
-html, body, #root { overflow: hidden; }
+html, body, #root { overflow: hidden; overscroll-behavior: none; }
 :root {
   --accent: #386bd6;
   --accent-soft: #eaf0ff;

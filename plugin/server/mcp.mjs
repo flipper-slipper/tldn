@@ -50319,96 +50319,20 @@ import * as fs10 from "node:fs";
 import * as path10 from "node:path";
 
 // src/model/coverage.ts
-import * as fs2 from "node:fs";
-import * as path2 from "node:path";
-var SOURCE = /\.(ts|tsx|js|jsx|mjs|cjs|vue|svelte|razor|cshtml|py|go|rs|java|kt|swift|rb|php|cs|c|cc|cpp|h|hpp|m|scala|ex|exs|dart|sql|prisma|graphql|proto)$/i;
-var SKIP_DIRS = /* @__PURE__ */ new Set(["node_modules", "dist", "build", "out", "target", "vendor", "coverage", "__pycache__", "venv", ".venv", "test", "tests", "__tests__", "spec", "e2e", "examples", "docs"]);
-var SKIP_FILES = /(\.(test|spec|stories|d|preset)\.[a-z]+$)|(^|\/)(vite|vitest|jest|webpack|rollup|eslint|prettier|tailwind|postcss|babel|next|nuxt|svelte|astro|playwright)\.config\.[a-z]+$/i;
-var MAX_FILES = 5e3;
-function sourceFiles(root4) {
-  const out = [];
-  const walk = (dir) => {
-    let entries;
-    try {
-      entries = fs2.readdirSync(path2.join(root4, dir), { withFileTypes: true });
-    } catch {
-      return;
-    }
-    for (const e17 of entries.sort((a26, b16) => a26.name.localeCompare(b16.name))) {
-      if (out.length >= MAX_FILES || e17.name.startsWith(".")) continue;
-      const rel = dir ? `${dir}/${e17.name}` : e17.name;
-      if (e17.isDirectory()) {
-        if (!SKIP_DIRS.has(e17.name)) walk(rel);
-      } else if (SOURCE.test(e17.name) && !SKIP_FILES.test(rel)) out.push(rel);
-    }
-  };
-  walk("");
-  return out;
-}
-function expandRef(root4, file2) {
-  if (!file2.endsWith("/")) return [file2];
-  const dir = norm(file2);
-  return sourceFiles(root4).filter((f19) => f19.startsWith(dir));
-}
-function coverage(root4, m19) {
-  const files = sourceFiles(root4);
-  const refs = /* @__PURE__ */ new Set();
-  const dirs = m19.containers.filter((c21) => DATA_STORE_TYPES.has(c21.type) && c21.path).map((c21) => norm(c21.path).replace(/\/?$/, "/"));
-  const add = (file2) => file2.endsWith("/") ? dirs.push(norm(file2)) : refs.add(norm(file2));
-  for (const c21 of m19.containers) for (const k15 of c21.components) for (const r26 of k15.code) add(r26.file);
-  for (const r26 of m19.relationships) for (const e17 of r26.evidence ?? []) add(e17.file);
-  const unmapped = files.filter((f19) => !refs.has(f19) && !dirs.some((d19) => d19 === "./" || d19 === "/" || f19.startsWith(d19)));
-  return { total: files.length, mapped: files.length - unmapped.length, unmapped };
-}
-var norm = (f19) => f19.replace(/\\/g, "/").replace(/^\.\//, "");
-function coverageWarning(c21) {
-  if (!c21.unmapped.length) return null;
-  const list2 = c21.unmapped.slice(0, 20).join(", ") + (c21.unmapped.length > 20 ? ` and ${c21.unmapped.length - 20} more` : "");
-  return {
-    path: "coverage",
-    message: `${c21.unmapped.length} of ${c21.total} source files are not on the map: ${list2}. Add them to the code of the component they belong to (a file, or a whole folder as "dir/"), or a new component; a data store's files count if you set its container "path".`
-  };
-}
-
-// src/model/readback.ts
-function readback(m19) {
-  const els = elements(m19);
-  const name = (id) => els.get(id)?.name ?? id;
-  const top = (id) => els.get(id)?.kind === "component" ? els.get(id).parent : id;
-  const lines2 = [`${m19.system.name}: ${m19.system.description}`];
-  if (m19.people.length) lines2.push(`People: ${m19.people.map((p18) => p18.name).join(", ")}`);
-  if (m19.externals.length) lines2.push(`External systems: ${m19.externals.map((x14) => x14.name).join(", ")}`);
-  lines2.push("Containers:");
-  for (const c21 of m19.containers) {
-    const tech = [c21.type, c21.technology].filter(Boolean).join(", ");
-    lines2.push(`  ${c21.name} [${tech}]${c21.components.length ? `: ${c21.components.map((k15) => k15.name).join(", ")}` : ""}`);
-  }
-  const arrows = /* @__PURE__ */ new Map();
-  for (const r26 of m19.relationships) {
-    const a26 = top(r26.from), b16 = top(r26.to);
-    if (a26 === b16) continue;
-    const k15 = `${name(a26)} \u2192 ${name(b16)}`;
-    if (!arrows.has(k15)) arrows.set(k15, /* @__PURE__ */ new Set());
-    arrows.get(k15).add(r26.description);
-  }
-  if (arrows.size) {
-    lines2.push("Arrows between containers:");
-    for (const [k15, d19] of arrows) lines2.push(`  ${k15}: ${[...d19].join(", ")}`);
-  }
-  return lines2.join("\n");
-}
-
-// src/model/source.ts
 import * as fs3 from "node:fs";
 import * as path3 from "node:path";
+
+// src/model/source.ts
+import * as fs2 from "node:fs";
+import * as path2 from "node:path";
 var MAX_CODE_BYTES = 2e6;
 function safeSourcePath(root4, file2, kind = "file") {
-  if (!file2 || file2.includes("\0") || path3.isAbsolute(file2) || /^[A-Za-z]:/.test(file2)) return null;
+  if (!file2 || file2.includes("\0") || path2.isAbsolute(file2) || /^[A-Za-z]:/.test(file2)) return null;
   try {
-    const base = fs3.realpathSync(root4);
-    const real = fs3.realpathSync(path3.resolve(base, file2));
-    if (real === base || !real.startsWith(base + path3.sep)) return null;
-    const info = fs3.statSync(real);
+    const base = fs2.realpathSync(root4);
+    const real = fs2.realpathSync(path2.resolve(base, file2));
+    if (real === base || !real.startsWith(base + path2.sep)) return null;
+    const info = fs2.statSync(real);
     if (kind === "dir") return info.isDirectory() ? real : null;
     return info.isFile() && info.size <= MAX_CODE_BYTES ? real : null;
   } catch {
@@ -50419,7 +50343,7 @@ function sourceText(root4, file2) {
   const real = safeSourcePath(root4, file2);
   if (!real) return null;
   try {
-    const bytes = fs3.readFileSync(real);
+    const bytes = fs2.readFileSync(real);
     if (bytes.includes(0)) return null;
     const decoder = new TextDecoder("utf-8", { fatal: true });
     return decoder.decode(bytes);
@@ -50494,6 +50418,124 @@ function declarationEnd(text5, start2) {
     if (!began && i26 > start2 && lines2[i26].trim() && (lines2[i26].match(/^\s*/)?.[0].length ?? 0) <= lead) return i26 - 1;
   }
   return began ? lines2.length - 1 : start2;
+}
+
+// src/model/coverage.ts
+var SOURCE = /\.(ts|tsx|js|jsx|mjs|cjs|vue|svelte|razor|cshtml|py|go|rs|java|kt|swift|rb|php|cs|c|cc|cpp|h|hpp|m|scala|ex|exs|dart|sql|prisma|graphql|proto)$/i;
+var SKIP_DIRS = /* @__PURE__ */ new Set(["node_modules", "dist", "build", "out", "target", "vendor", "coverage", "__pycache__", "venv", ".venv", "test", "tests", "__tests__", "spec", "e2e", "examples", "docs"]);
+var SKIP_FILES = /(\.(test|spec|stories|d|preset)\.[a-z]+$)|(^|\/)(vite|vitest|jest|webpack|rollup|eslint|prettier|tailwind|postcss|babel|next|nuxt|svelte|astro|playwright)\.config\.[a-z]+$/i;
+var MAX_FILES = 5e3;
+function sourceFiles(root4) {
+  const out = [];
+  const walk = (dir) => {
+    let entries;
+    try {
+      entries = fs3.readdirSync(path3.join(root4, dir), { withFileTypes: true });
+    } catch {
+      return;
+    }
+    for (const e17 of entries.sort((a26, b16) => a26.name.localeCompare(b16.name))) {
+      if (out.length >= MAX_FILES || e17.name.startsWith(".")) continue;
+      const rel = dir ? `${dir}/${e17.name}` : e17.name;
+      if (e17.isDirectory()) {
+        if (!SKIP_DIRS.has(e17.name)) walk(rel);
+      } else if (SOURCE.test(e17.name) && !SKIP_FILES.test(rel)) out.push(rel);
+    }
+  };
+  walk("");
+  return out;
+}
+function expandRef(root4, file2) {
+  if (!file2.endsWith("/")) return [file2];
+  const dir = norm(file2);
+  return sourceFiles(root4).filter((f19) => f19.startsWith(dir));
+}
+function coverage(root4, m19) {
+  const files = sourceFiles(root4);
+  const refs = /* @__PURE__ */ new Set();
+  const dirs = m19.containers.filter((c21) => DATA_STORE_TYPES.has(c21.type) && c21.path).map((c21) => norm(c21.path).replace(/\/?$/, "/"));
+  const add = (file2) => file2.endsWith("/") ? dirs.push(norm(file2)) : refs.add(norm(file2));
+  for (const c21 of m19.containers) for (const k15 of c21.components) for (const r26 of k15.code) add(r26.file);
+  for (const r26 of m19.relationships) for (const e17 of r26.evidence ?? []) add(e17.file);
+  const unmapped = files.filter((f19) => !refs.has(f19) && !dirs.some((d19) => d19 === "./" || d19 === "/" || f19.startsWith(d19)));
+  return { total: files.length, mapped: files.length - unmapped.length, unmapped };
+}
+var norm = (f19) => f19.replace(/\\/g, "/").replace(/^\.\//, "");
+function coverageWarning(c21) {
+  if (!c21.unmapped.length) return null;
+  const list2 = c21.unmapped.slice(0, 20).join(", ") + (c21.unmapped.length > 20 ? ` and ${c21.unmapped.length - 20} more` : "");
+  return {
+    path: "coverage",
+    message: `${c21.unmapped.length} of ${c21.total} source files are not on the map: ${list2}. Add them to the code of the component they belong to (a file, or a whole folder as "dir/"), or a new component; a data store's files count if you set its container "path".`
+  };
+}
+var IMPORT = /^\s*(import\b|export\s+(\*|\{[^}]*\})\s+from\b|from\s+\S+\s+import\b|using\s+[\w.]+\s*;|package\s+[\w.]+\s*;?\s*$|#include\b|use\s+[\w:{}, ]+;|require\s*\(|(const|let|var)\s+[\w{}\s,]+=\s*require\s*\()/;
+function lineCoverage(root4, m19) {
+  const all4 = sourceFiles(root4);
+  const code2 = /* @__PURE__ */ new Map();
+  for (const f19 of all4) {
+    const text5 = sourceText(root4, f19);
+    if (text5 !== null) code2.set(f19, { text: text5, mask: cleanLines(text5).map((l20) => !!l20.trim() && !IMPORT.test(l20)) });
+  }
+  const mapped = /* @__PURE__ */ new Map();
+  const claim2 = (file2, from, to3) => {
+    const set3 = mapped.get(file2) ?? /* @__PURE__ */ new Set();
+    for (let l20 = from; l20 <= to3; l20++) set3.add(l20);
+    mapped.set(file2, set3);
+  };
+  const claimRef = (file2, symbol2) => {
+    const f19 = norm(file2);
+    if (f19.endsWith("/")) {
+      for (const x14 of code2.keys()) if (f19 === "./" || x14.startsWith(f19)) claim2(x14, 0, code2.get(x14).mask.length - 1);
+      return;
+    }
+    const c21 = code2.get(f19);
+    if (!c21) return;
+    if (!symbol2) return claim2(f19, 0, c21.mask.length - 1);
+    const start2 = findDeclarationLine(c21.text, symbol2);
+    if (start2 >= 0) claim2(f19, start2, declarationEnd(c21.text, start2));
+  };
+  for (const c21 of m19.containers) {
+    if (DATA_STORE_TYPES.has(c21.type) && c21.path) claimRef(c21.path.replace(/\/?$/, "/"));
+    for (const k15 of c21.components) for (const r26 of k15.code) claimRef(r26.file, r26.symbol);
+  }
+  for (const r26 of m19.relationships) for (const e17 of r26.evidence ?? []) claimRef(e17.file, e17.symbol);
+  let lines2 = 0, on4 = 0;
+  for (const [f19, c21] of code2) c21.mask.forEach((isCode, l20) => {
+    if (isCode) {
+      lines2++;
+      if (mapped.get(f19)?.has(l20)) on4++;
+    }
+  });
+  return { lines: lines2, mapped: on4 };
+}
+
+// src/model/readback.ts
+function readback(m19) {
+  const els = elements(m19);
+  const name = (id) => els.get(id)?.name ?? id;
+  const top = (id) => els.get(id)?.kind === "component" ? els.get(id).parent : id;
+  const lines2 = [`${m19.system.name}: ${m19.system.description}`];
+  if (m19.people.length) lines2.push(`People: ${m19.people.map((p18) => p18.name).join(", ")}`);
+  if (m19.externals.length) lines2.push(`External systems: ${m19.externals.map((x14) => x14.name).join(", ")}`);
+  lines2.push("Containers:");
+  for (const c21 of m19.containers) {
+    const tech = [c21.type, c21.technology].filter(Boolean).join(", ");
+    lines2.push(`  ${c21.name} [${tech}]${c21.components.length ? `: ${c21.components.map((k15) => k15.name).join(", ")}` : ""}`);
+  }
+  const arrows = /* @__PURE__ */ new Map();
+  for (const r26 of m19.relationships) {
+    const a26 = top(r26.from), b16 = top(r26.to);
+    if (a26 === b16) continue;
+    const k15 = `${name(a26)} \u2192 ${name(b16)}`;
+    if (!arrows.has(k15)) arrows.set(k15, /* @__PURE__ */ new Set());
+    arrows.get(k15).add(r26.description);
+  }
+  if (arrows.size) {
+    lines2.push("Arrows between containers:");
+    for (const [k15, d19] of arrows) lines2.push(`  ${k15}: ${[...d19].join(", ")}`);
+  }
+  return lines2.join("\n");
 }
 
 // src/model/store.ts
@@ -102957,7 +102999,13 @@ async function getViews(root4) {
   const nodeIds = new Set(current2.views.flatMap((v16) => v16.nodes.map((n26) => n26.id)));
   const edgeIds = new Set(current2.views.flatMap((v16) => v16.edges.map((e17) => e17.id)));
   const insights = readMapInsights(root4).filter((i26) => (i26.target.type === "node" ? nodeIds : edgeIds).has(i26.target.id));
-  return { ...current2, insights };
+  let cov;
+  try {
+    cov = lineCoverage(root4, l20.model);
+  } catch {
+    cov = void 0;
+  }
+  return { ...current2, insights, coverage: cov };
 }
 function withFiles(root4, m19) {
   const out = structuredClone(m19);
@@ -103190,7 +103238,7 @@ var HELP = [
       { text: "The map has four levels: **Context** (the people who use the system and the outside services it talks to), **Containers** (the apps, servers and databases), **Components** (the parts of one container) and **Code**." },
       { text: "Click a box to select it. The panel shows what it is, the code behind it, and its arrows in and out." },
       { text: "Double-click a box that has a deeper view to go one level deeper. **\u2190 Back a level** and the breadcrumbs at the top take you back up. Browser Back and Forward revisit previous levels." },
-      { text: "Normal mouse-wheel and two-finger scrolling **do not move or zoom the map**. The canvas is fixed by default. Use trackpad **pinch** (browsers deliver this as Ctrl + wheel), the **+ / \u2212** controls, or **Fit**. To deliberately drag the diagram, switch **Pan off** to **Pan on**. Double-click boxes to drill down; Tab and Enter work with the keyboard." },
+      { text: "**Scroll with two fingers** (or a mouse wheel) over the map to zoom in and out where the pointer is. Keep zooming into a box to open the level below it, or out past the whole map to go back up. The **+ / \u2212** controls and **Fit** work too. To drag the diagram around, switch **Pan off** to **Pan on**. Double-click boxes to drill down; Tab and Enter work with the keyboard." },
       { text: "Click **Fit** to restore the whole architecture. The toolbar has its own row above the drawing, so controls never cover components. Export **PNG** for this view or **PDF** for all views." },
       { text: "At the code level, scrolling scrolls the source file. Use **\u2190 Back a level** to return to the map." }
     ]

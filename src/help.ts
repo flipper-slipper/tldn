@@ -13,7 +13,7 @@ export const HELP: HelpSection[] = [
       { text: 'The map has four levels: **Context** (the people who use the system and the outside services it talks to), **Containers** (the apps, servers and databases), **Components** (the parts of one container) and **Code**.' },
       { text: 'Click a box to select it. The panel shows what it is, the code behind it, and its arrows in and out.' },
       { text: 'Double-click a box that has a deeper view to go one level deeper. **← Back a level** and the breadcrumbs at the top take you back up. Browser Back and Forward revisit previous levels.' },
-      { text: 'Normal mouse-wheel and two-finger scrolling **do not move or zoom the map**. The canvas is fixed by default. Use trackpad **pinch** (browsers deliver this as Ctrl + wheel), the **+ / −** controls, or **Fit**. To deliberately drag the diagram, switch **Pan off** to **Pan on**. Double-click boxes to drill down; Tab and Enter work with the keyboard.' },
+      { text: '**Scroll with two fingers** (or a mouse wheel) over the map to zoom in and out where the pointer is. Keep zooming into a box to open the level below it, or out past the whole map to go back up. The **+ / −** controls and **Fit** work too. To drag the diagram around, switch **Pan off** to **Pan on**. Double-click boxes to drill down; Tab and Enter work with the keyboard.' },
       { text: 'Click **Fit** to restore the whole architecture. The toolbar has its own row above the drawing, so controls never cover components. Export **PNG** for this view or **PDF** for all views.' },
       { text: 'At the code level, scrolling scrolls the source file. Use **← Back a level** to return to the map.' },
     ],

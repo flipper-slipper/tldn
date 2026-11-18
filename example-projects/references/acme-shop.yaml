@@ -33,6 +33,7 @@ containers:
             symbol: App
           - file: web/App.tsx
             symbol: LoginForm
+          - file: web/main.tsx
       - id: cart
         name: Shopping cart
         description: Shows cart items and the total and sends the order.
